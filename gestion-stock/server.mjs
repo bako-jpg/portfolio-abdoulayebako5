@@ -1,5 +1,4 @@
 import { createServer } from 'node:http';
-import { DatabaseSync } from 'node:sqlite';
 import {
   createHash,
   randomBytes,
@@ -8,9 +7,10 @@ import {
   timingSafeEqual
 } from 'node:crypto';
 import { promisify } from 'node:util';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openDatabase } from './database.mjs';
 
 const scrypt = promisify(scryptCallback);
 const appDirectory = dirname(fileURLToPath(import.meta.url));
@@ -79,94 +79,6 @@ function clearSessionCookies(response, secure) {
   ]);
 }
 
-function openDatabase(dbPath) {
-  if (dbPath !== ':memory:') mkdirSync(dirname(dbPath), { recursive: true });
-  const database = new DatabaseSync(dbPath);
-  database.exec(`
-    PRAGMA foreign_keys = ON;
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS businesses (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS users (
-      id TEXT PRIMARY KEY,
-      business_id TEXT NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-      email TEXT NOT NULL UNIQUE,
-      password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('owner', 'staff')),
-      created_at TEXT NOT NULL,
-      UNIQUE (business_id, id)
-    );
-    CREATE TABLE IF NOT EXISTS sessions (
-      token_hash TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      csrf_token TEXT NOT NULL,
-      expires_at INTEGER NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
-    CREATE TABLE IF NOT EXISTS products (
-      id TEXT PRIMARY KEY,
-      business_id TEXT NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-      sku TEXT NOT NULL,
-      name TEXT NOT NULL,
-      category TEXT NOT NULL,
-      unit TEXT NOT NULL,
-      price_xaf INTEGER NOT NULL CHECK (price_xaf >= 0),
-      cost_xaf INTEGER NOT NULL CHECK (cost_xaf >= 0),
-      quantity INTEGER NOT NULL CHECK (quantity >= 0),
-      minimum_stock INTEGER NOT NULL CHECK (minimum_stock >= 0),
-      lead_time_days INTEGER NOT NULL CHECK (lead_time_days BETWEEN 1 AND 365),
-      active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
-      created_at TEXT NOT NULL,
-      UNIQUE (business_id, sku),
-      UNIQUE (business_id, id)
-    );
-    CREATE INDEX IF NOT EXISTS products_business_active ON products(business_id, active);
-    CREATE TABLE IF NOT EXISTS sales (
-      id TEXT PRIMARY KEY,
-      business_id TEXT NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-      user_id TEXT NOT NULL,
-      total_xaf INTEGER NOT NULL CHECK (total_xaf >= 0),
-      created_at TEXT NOT NULL,
-      UNIQUE (business_id, id),
-      FOREIGN KEY (business_id, user_id) REFERENCES users(business_id, id)
-    );
-    CREATE INDEX IF NOT EXISTS sales_business_date ON sales(business_id, created_at);
-    CREATE TABLE IF NOT EXISTS sale_items (
-      id TEXT PRIMARY KEY,
-      business_id TEXT NOT NULL,
-      sale_id TEXT NOT NULL,
-      product_id TEXT NOT NULL,
-      quantity INTEGER NOT NULL CHECK (quantity > 0),
-      unit_price_xaf INTEGER NOT NULL CHECK (unit_price_xaf >= 0),
-      stock_after INTEGER CHECK (stock_after IS NULL OR stock_after >= 0),
-      FOREIGN KEY (business_id, sale_id) REFERENCES sales(business_id, id),
-      FOREIGN KEY (business_id, product_id) REFERENCES products(business_id, id)
-    );
-    CREATE INDEX IF NOT EXISTS sale_items_product ON sale_items(business_id, product_id);
-    CREATE TABLE IF NOT EXISTS stock_movements (
-      id TEXT PRIMARY KEY,
-      business_id TEXT NOT NULL,
-      product_id TEXT NOT NULL,
-      user_id TEXT NOT NULL,
-      kind TEXT NOT NULL CHECK (kind IN ('sale', 'restock')),
-      quantity_change INTEGER NOT NULL,
-      reason TEXT NOT NULL,
-      created_at TEXT NOT NULL,
-      FOREIGN KEY (business_id, product_id) REFERENCES products(business_id, id),
-      FOREIGN KEY (business_id, user_id) REFERENCES users(business_id, id)
-    );
-    CREATE INDEX IF NOT EXISTS stock_movements_product ON stock_movements(business_id, product_id);
-  `);
-  const saleItemColumns = database.prepare('PRAGMA table_info(sale_items)').all();
-  if (!saleItemColumns.some((column) => column.name === 'stock_after')) {
-    database.exec('ALTER TABLE sale_items ADD COLUMN stock_after INTEGER CHECK (stock_after IS NULL OR stock_after >= 0)');
-  }
-  return database;
-}
-
 async function passwordHash(password) {
   const salt = randomBytes(16);
   const result = await scrypt(password, salt, 64);
@@ -214,10 +126,10 @@ function requireInteger(value, label, minimum, maximum = Number.MAX_SAFE_INTEGER
   return value;
 }
 
-function getSession(request, database) {
+async function getSession(request, database) {
   const sessionToken = readCookies(request).get('stock_session');
   if (!sessionToken) return null;
-  const session = database.prepare(`
+  const session = await database.prepare(`
     SELECT sessions.token_hash, sessions.csrf_token, sessions.expires_at,
            users.id AS user_id, users.email, users.role, users.business_id,
            businesses.name AS business_name
@@ -260,10 +172,10 @@ function safeUser(session) {
   };
 }
 
-function createSession(database, userId) {
+async function createSession(database, userId) {
   const token = newToken();
   const csrfToken = newToken();
-  database.prepare('INSERT INTO sessions (token_hash, user_id, csrf_token, expires_at) VALUES (?, ?, ?, ?)')
+  await database.prepare('INSERT INTO sessions (token_hash, user_id, csrf_token, expires_at) VALUES (?, ?, ?, ?)')
     .run(hashToken(token), userId, csrfToken, Date.now() + sessionLifetimeMs);
   return { token, csrfToken };
 }
@@ -285,32 +197,25 @@ function normalizeProduct(input) {
 }
 
 function isConstraintError(error) {
-  return typeof error.code === 'string' && error.code.includes('SQLITE_CONSTRAINT');
+  return typeof error.code === 'string'
+    && (error.code.includes('SQLITE_CONSTRAINT') || error.code.startsWith('23'));
 }
 
 function withTransaction(database, operation) {
-  database.exec('BEGIN IMMEDIATE');
-  try {
-    const result = operation();
-    database.exec('COMMIT');
-    return result;
-  } catch (error) {
-    database.exec('ROLLBACK');
-    throw error;
-  }
+  return database.transaction(operation);
 }
 
-function getDashboard(database, businessId) {
+async function getDashboard(database, businessId) {
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
   const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   const historyStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const productRows = database.prepare(`
+  const productRows = await database.prepare(`
     SELECT id, sku, name, category, unit, price_xaf, cost_xaf, quantity,
            minimum_stock, lead_time_days, active, created_at
-    FROM products WHERE business_id = ? AND active = 1 ORDER BY name COLLATE NOCASE
+    FROM products WHERE business_id = ? AND active = 1 ORDER BY LOWER(name), name
   `).all(businessId);
-  const soldRows = database.prepare(`
+  const soldRows = await database.prepare(`
     SELECT sale_items.product_id, SUM(sale_items.quantity) AS units
     FROM sale_items
     JOIN sales ON sales.id = sale_items.sale_id AND sales.business_id = sale_items.business_id
@@ -341,23 +246,23 @@ function getDashboard(database, businessId) {
       createdAt: row.created_at
     };
   });
-  const salesStats = database.prepare(`
+  const salesStats = await database.prepare(`
     SELECT
       COALESCE(SUM(CASE WHEN created_at >= ? THEN total_xaf ELSE 0 END), 0) AS revenue_month_xaf,
       SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS sales_today
     FROM sales WHERE business_id = ?
   `).get(monthStart, dayStart, businessId);
-  const topProducts = database.prepare(`
+  const topProducts = await database.prepare(`
     SELECT products.id, products.name, products.sku, SUM(sale_items.quantity) AS units_sold
     FROM sale_items
     JOIN sales ON sales.id = sale_items.sale_id AND sales.business_id = sale_items.business_id
     JOIN products ON products.id = sale_items.product_id AND products.business_id = sale_items.business_id
     WHERE sales.business_id = ? AND sales.created_at >= ?
     GROUP BY products.id, products.name, products.sku
-    ORDER BY units_sold DESC, products.name COLLATE NOCASE
+    ORDER BY units_sold DESC, LOWER(products.name), products.name
     LIMIT 5
   `).all(businessId, historyStart);
-  const recentSales = database.prepare(`
+  const recentSales = await database.prepare(`
     SELECT sales.id, sales.total_xaf, sales.created_at,
            COALESCE(SUM(sale_items.quantity), 0) AS units
     FROM sales
@@ -390,23 +295,23 @@ function getDashboard(database, businessId) {
   };
 }
 
-function getSale(database, businessId, saleId) {
-  const sale = database.prepare(`
+async function getSale(database, businessId, saleId) {
+  const sale = await database.prepare(`
     SELECT sales.id, sales.total_xaf, sales.created_at, businesses.name AS business_name
     FROM sales
     JOIN businesses ON businesses.id = sales.business_id
     WHERE sales.business_id = ? AND sales.id = ?
   `).get(businessId, saleId);
   if (!sale) return null;
-  const items = database.prepare(`
+  const items = (await database.prepare(`
     SELECT products.id AS product_id, products.name, products.sku, products.unit,
            sale_items.quantity, sale_items.unit_price_xaf, sale_items.stock_after
     FROM sale_items
     JOIN products ON products.id = sale_items.product_id
       AND products.business_id = sale_items.business_id
     WHERE sale_items.business_id = ? AND sale_items.sale_id = ?
-    ORDER BY products.name COLLATE NOCASE
-  `).all(businessId, saleId).map((item) => ({
+    ORDER BY LOWER(products.name), products.name
+  `).all(businessId, saleId)).map((item) => ({
     productId: item.product_id,
     name: item.name,
     sku: item.sku,
@@ -425,9 +330,12 @@ function getSale(database, businessId, saleId) {
   };
 }
 
-export function createStockServer(options = {}) {
-  const databasePath = options.dbPath || join(appDirectory, 'data', 'stocks.sqlite');
-  const database = openDatabase(databasePath);
+export async function createStockServer(options = {}) {
+  const database = await openDatabase({
+    dbPath: options.dbPath,
+    connectionString: options.connectionString || process.env.DATABASE_URL,
+    pool: options.pool
+  });
   const secureCookies = options.secureCookies ?? process.env.NODE_ENV === 'production';
   const publicOrigin = options.publicOrigin || process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL || '';
   const authAttempts = new Map();
@@ -446,8 +354,8 @@ export function createStockServer(options = {}) {
     }
   }
 
-  function requireSession(request) {
-    const session = getSession(request, database);
+  async function requireSession(request) {
+    const session = await getSession(request, database);
     if (!session) throw new HttpError(401, 'Connecte-toi pour accéder à ce commerce.');
     return session;
   }
@@ -459,7 +367,7 @@ export function createStockServer(options = {}) {
     }
 
     if (request.method === 'GET' && url.pathname === '/api/session') {
-      const session = getSession(request, database);
+      const session = await getSession(request, database);
       if (session) {
         response.setHeader('Set-Cookie', `stock_csrf=${session.csrf_token}; ${cookieOptions(secureCookies)}; Max-Age=${sessionLifetimeMs / 1000}`);
         sendJson(response, 200, { authenticated: true, user: safeUser(session), csrfToken: session.csrf_token });
@@ -486,17 +394,17 @@ export function createStockServer(options = {}) {
       const userId = randomUUID();
       const hashedPassword = await passwordHash(password);
       try {
-        withTransaction(database, () => {
-          const createdAt = new Date().toISOString();
-          database.prepare('INSERT INTO businesses (id, name, created_at) VALUES (?, ?, ?)').run(businessId, businessName, createdAt);
-          database.prepare('INSERT INTO users (id, business_id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-            .run(userId, businessId, email, hashedPassword, 'owner', createdAt);
+        await withTransaction(database, async (transaction) => {
+        const createdAt = new Date().toISOString();
+        await transaction.prepare('INSERT INTO businesses (id, name, created_at) VALUES (?, ?, ?)').run(businessId, businessName, createdAt);
+        await transaction.prepare('INSERT INTO users (id, business_id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+          .run(userId, businessId, email, hashedPassword, 'owner', createdAt);
         });
       } catch (error) {
         if (isConstraintError(error)) throw new HttpError(409, 'Cette adresse e-mail possède déjà un compte.');
         throw error;
       }
-      const session = createSession(database, userId);
+      const session = await createSession(database, userId);
       setSessionCookies(response, session.token, session.csrfToken, secureCookies);
       sendJson(response, 201, {
         authenticated: true,
@@ -514,7 +422,7 @@ export function createStockServer(options = {}) {
       if (typeof input.password !== 'string' || input.password.length > 128) {
         throw new HttpError(400, 'Adresse e-mail ou mot de passe incorrect.');
       }
-      const user = database.prepare(`
+      const user = await database.prepare(`
         SELECT users.id, users.email, users.password_hash, users.role,
                users.business_id, businesses.name AS business_name
         FROM users JOIN businesses ON businesses.id = users.business_id
@@ -524,7 +432,7 @@ export function createStockServer(options = {}) {
         throw new HttpError(401, 'Adresse e-mail ou mot de passe incorrect.');
       }
       authAttempts.delete(request.socket.remoteAddress || 'unknown');
-      const session = createSession(database, user.id);
+      const session = await createSession(database, user.id);
       setSessionCookies(response, session.token, session.csrfToken, secureCookies);
       sendJson(response, 200, {
         authenticated: true,
@@ -535,15 +443,15 @@ export function createStockServer(options = {}) {
     }
 
     if (request.method === 'POST' && url.pathname === '/api/auth/logout') {
-      const session = requireSession(request);
+      const session = await requireSession(request);
       checkCsrf(request, session, publicOrigin);
-      database.prepare('DELETE FROM sessions WHERE token_hash = ?').run(session.token_hash);
+      await database.prepare('DELETE FROM sessions WHERE token_hash = ?').run(session.token_hash);
       clearSessionCookies(response, secureCookies);
       sendJson(response, 200, { authenticated: false });
       return;
     }
 
-    const session = requireSession(request);
+    const session = await requireSession(request);
     const businessId = session.business_id;
     const userId = session.user_id;
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
@@ -551,12 +459,12 @@ export function createStockServer(options = {}) {
     }
 
     if (request.method === 'GET' && url.pathname === '/api/dashboard') {
-      sendJson(response, 200, getDashboard(database, businessId));
+      sendJson(response, 200, await getDashboard(database, businessId));
       return;
     }
 
     if (request.method === 'GET' && url.pathname === '/api/products') {
-      const products = getDashboard(database, businessId).products;
+      const products = (await getDashboard(database, businessId)).products;
       sendJson(response, 200, { products });
       return;
     }
@@ -568,7 +476,7 @@ export function createStockServer(options = {}) {
       const id = randomUUID();
       const createdAt = new Date().toISOString();
       try {
-        database.prepare(`
+        await database.prepare(`
           INSERT INTO products
             (id, business_id, sku, name, category, unit, price_xaf, cost_xaf, quantity, minimum_stock, lead_time_days, created_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -579,12 +487,12 @@ export function createStockServer(options = {}) {
         throw error;
       }
       if (quantity > 0) {
-        database.prepare(`
+        await database.prepare(`
           INSERT INTO stock_movements (id, business_id, product_id, user_id, kind, quantity_change, reason, created_at)
           VALUES (?, ?, ?, ?, 'restock', ?, 'Stock initial', ?)
         `).run(randomUUID(), businessId, id, userId, quantity, createdAt);
       }
-      sendJson(response, 201, { product: database.prepare('SELECT id, sku, name FROM products WHERE id = ? AND business_id = ?').get(id, businessId) });
+      sendJson(response, 201, { product: await database.prepare('SELECT id, sku, name FROM products WHERE id = ? AND business_id = ?').get(id, businessId) });
       return;
     }
 
@@ -596,7 +504,7 @@ export function createStockServer(options = {}) {
         const input = await readJson(request);
         const product = normalizeProduct(input);
         try {
-          const result = database.prepare(`
+          const result = await database.prepare(`
             UPDATE products SET sku = ?, name = ?, category = ?, unit = ?, price_xaf = ?,
               cost_xaf = ?, minimum_stock = ?, lead_time_days = ?
             WHERE id = ? AND business_id = ? AND active = 1
@@ -617,36 +525,36 @@ export function createStockServer(options = {}) {
           ? requireText(input.reason, 'La note de réception', 120)
           : 'Réapprovisionnement';
         const createdAt = new Date().toISOString();
-        const updated = withTransaction(database, () => {
-          const result = database.prepare(`
-            UPDATE products SET quantity = quantity + ?
-            WHERE id = ? AND business_id = ? AND active = 1 AND quantity <= ?
+        const updated = await withTransaction(database, async (transaction) => {
+          const result = await transaction.prepare(`
+            UPDATE products SET quantity = quantity + CAST(? AS INTEGER)
+            WHERE id = ? AND business_id = ? AND active = 1 AND quantity <= CAST(? AS INTEGER)
           `).run(quantity, productId, businessId, 1_000_000_000 - quantity);
           if (!result.changes) throw new HttpError(404, 'Produit introuvable ou quantité totale trop élevée.');
-          database.prepare(`
+          await transaction.prepare(`
             INSERT INTO stock_movements (id, business_id, product_id, user_id, kind, quantity_change, reason, created_at)
             VALUES (?, ?, ?, ?, 'restock', ?, ?, ?)
           `).run(randomUUID(), businessId, productId, userId, quantity, reason, createdAt);
-          return database.prepare('SELECT id, quantity FROM products WHERE id = ? AND business_id = ?').get(productId, businessId);
+          return transaction.prepare('SELECT id, quantity FROM products WHERE id = ? AND business_id = ?').get(productId, businessId);
         });
         sendJson(response, 200, { product: updated });
         return;
       }
       if (request.method === 'DELETE' && !action) {
-        const product = database.prepare('SELECT id FROM products WHERE id = ? AND business_id = ? AND active = 1')
+        const product = await database.prepare('SELECT id FROM products WHERE id = ? AND business_id = ? AND active = 1')
           .get(productId, businessId);
         if (!product) throw new HttpError(404, 'Produit introuvable dans ce commerce.');
-        const hasHistory = database.prepare(`
+        const hasHistory = await database.prepare(`
           SELECT 1 FROM sale_items WHERE business_id = ? AND product_id = ?
           UNION ALL
           SELECT 1 FROM stock_movements WHERE business_id = ? AND product_id = ?
           LIMIT 1
         `).get(businessId, productId, businessId, productId);
         if (hasHistory) {
-          database.prepare('UPDATE products SET active = 0 WHERE id = ? AND business_id = ?').run(productId, businessId);
+          await database.prepare('UPDATE products SET active = 0 WHERE id = ? AND business_id = ?').run(productId, businessId);
           sendJson(response, 200, { deleted: true, archived: true });
         } else {
-          database.prepare('DELETE FROM products WHERE id = ? AND business_id = ?').run(productId, businessId);
+          await database.prepare('DELETE FROM products WHERE id = ? AND business_id = ?').run(productId, businessId);
           sendJson(response, 200, { deleted: true, archived: false });
         }
         return;
@@ -655,7 +563,7 @@ export function createStockServer(options = {}) {
 
     const saleMatch = url.pathname.match(/^\/api\/sales\/([a-f0-9-]{36})$/i);
     if (request.method === 'GET' && saleMatch) {
-      const sale = getSale(database, businessId, saleMatch[1]);
+      const sale = await getSale(database, businessId, saleMatch[1]);
       if (!sale) throw new HttpError(404, 'Facture introuvable dans ce commerce.');
       sendJson(response, 200, { sale });
       return;
@@ -675,12 +583,12 @@ export function createStockServer(options = {}) {
       }
       const saleId = randomUUID();
       const createdAt = new Date().toISOString();
-      const result = withTransaction(database, () => {
-        database.prepare('INSERT INTO sales (id, business_id, user_id, total_xaf, created_at) VALUES (?, ?, ?, 0, ?)')
+      const result = await withTransaction(database, async (transaction) => {
+        await transaction.prepare('INSERT INTO sales (id, business_id, user_id, total_xaf, created_at) VALUES (?, ?, ?, 0, ?)')
           .run(saleId, businessId, userId, createdAt);
         let total = 0;
         for (const item of items) {
-          const product = database.prepare(`
+          const product = await transaction.prepare(`
             SELECT id, name, price_xaf, quantity FROM products
             WHERE id = ? AND business_id = ? AND active = 1
           `).get(item.productId, businessId);
@@ -694,21 +602,21 @@ export function createStockServer(options = {}) {
           }
           total += lineTotal;
           const stockAfter = product.quantity - item.quantity;
-          database.prepare('UPDATE products SET quantity = quantity - ? WHERE id = ? AND business_id = ?')
+          await transaction.prepare('UPDATE products SET quantity = quantity - CAST(? AS INTEGER) WHERE id = ? AND business_id = ?')
             .run(item.quantity, product.id, businessId);
-          database.prepare(`
+          await transaction.prepare(`
             INSERT INTO sale_items (id, business_id, sale_id, product_id, quantity, unit_price_xaf, stock_after)
             VALUES (?, ?, ?, ?, ?, ?, ?)
           `).run(randomUUID(), businessId, saleId, product.id, item.quantity, product.price_xaf, stockAfter);
-          database.prepare(`
+          await transaction.prepare(`
             INSERT INTO stock_movements (id, business_id, product_id, user_id, kind, quantity_change, reason, created_at)
             VALUES (?, ?, ?, ?, 'sale', ?, ?, ?)
           `).run(randomUUID(), businessId, product.id, userId, -item.quantity, `Vente ${saleId.slice(0, 8)}`, createdAt);
         }
-        database.prepare('UPDATE sales SET total_xaf = ? WHERE id = ? AND business_id = ?').run(total, saleId, businessId);
+        await transaction.prepare('UPDATE sales SET total_xaf = ? WHERE id = ? AND business_id = ?').run(total, saleId, businessId);
         return saleId;
       });
-      sendJson(response, 201, { sale: getSale(database, businessId, result) });
+      sendJson(response, 201, { sale: await getSale(database, businessId, result) });
       return;
     }
 
@@ -767,13 +675,15 @@ if (resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 4173);
   const host = process.env.HOST || '127.0.0.1';
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT doit être compris entre 1 et 65535.');
-  const { server, database } = createStockServer();
+  const { server, database } = await createStockServer();
   server.listen(port, host, () => {
     console.log(`Gestion Stock prête : http://${host}:${port}`);
-    console.log('Base de données locale persistante : gestion-stock/data/stocks.sqlite');
+    console.log(database.dialect === 'postgres'
+      ? 'Base de données : PostgreSQL distant.'
+      : 'Base de données locale persistante : gestion-stock/data/stocks.sqlite');
   });
-  const close = () => server.close(() => {
-    database.close();
+  const close = () => server.close(async () => {
+    await database.close();
     process.exit(0);
   });
   process.on('SIGINT', close);

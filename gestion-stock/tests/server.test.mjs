@@ -3,11 +3,12 @@ import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
 import { mkdtempSync, rmSync } from 'node:fs';
+import { newDb } from 'pg-mem';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createStockServer } from '../server.mjs';
 
-const app = createStockServer({ dbPath: ':memory:', secureCookies: false });
+let app;
 let origin;
 let serverClosed;
 
@@ -43,6 +44,7 @@ const createClient = async (businessName, email) => {
 };
 
 before(async () => {
+  app = await createStockServer({ dbPath: ':memory:', secureCookies: false });
   app.server.listen(0, '127.0.0.1');
   await once(app.server, 'listening');
   origin = `http://127.0.0.1:${app.server.address().port}`;
@@ -52,7 +54,7 @@ after(async () => {
   serverClosed = once(app.server, 'close');
   app.server.close();
   await serverClosed;
-  app.database.close();
+  await app.database.close();
 });
 
 test('isolates commerce data and updates stock atomically from sales', async () => {
@@ -150,7 +152,7 @@ test('rejects state-changing requests from a foreign origin', async () => {
   assert.equal(response.response.status, 403);
 });
 
-test('adds stock snapshots to existing sale tables', () => {
+test('adds stock snapshots to existing sale tables', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'gestion-stock-migration-'));
   const dbPath = join(directory, 'legacy.sqlite');
   const legacyDatabase = new DatabaseSync(dbPath);
@@ -166,12 +168,68 @@ test('adds stock snapshots to existing sale tables', () => {
   `);
   legacyDatabase.close();
 
-  const migratedApp = createStockServer({ dbPath });
+  const migratedApp = await createStockServer({ dbPath });
   try {
-    const columns = migratedApp.database.prepare('PRAGMA table_info(sale_items)').all();
+    const columns = await migratedApp.database.prepare('PRAGMA table_info(sale_items)').all();
     assert.ok(columns.some((column) => column.name === 'stock_after'));
   } finally {
-    migratedApp.database.close();
+    await migratedApp.database.close();
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('supports persistent-store queries with PostgreSQL', async () => {
+  const memoryDatabase = newDb();
+  const PgPool = memoryDatabase.adapters.createPg().Pool;
+  const pool = new PgPool();
+  const postgresApp = await createStockServer({ pool, secureCookies: false });
+  postgresApp.server.listen(0, '127.0.0.1');
+  await once(postgresApp.server, 'listening');
+  const previousOrigin = origin;
+  origin = `http://127.0.0.1:${postgresApp.server.address().port}`;
+
+  try {
+    const client = await createClient('Commerce PostgreSQL', 'postgres@example.test');
+    const created = await client.request('/api/products', {
+      method: 'POST',
+      body: {
+        sku: 'PG-001',
+        name: 'Produit PostgreSQL',
+        category: 'Test',
+        unit: 'pièce',
+        priceXaf: 12000,
+        costXaf: 9000,
+        quantity: 3,
+        minimumStock: 1,
+        leadTimeDays: 2
+      }
+    });
+    assert.equal(created.response.status, 201);
+
+    const rejectedSale = await client.request('/api/sales', {
+      method: 'POST',
+      body: { items: [{ productId: created.result.product.id, quantity: 4 }] }
+    });
+    assert.equal(rejectedSale.response.status, 409);
+
+    const unchangedDashboard = await client.request('/api/dashboard');
+    assert.equal(unchangedDashboard.result.products[0].quantity, 3);
+
+    const sale = await client.request('/api/sales', {
+      method: 'POST',
+      body: { items: [{ productId: created.result.product.id, quantity: 1 }] }
+    });
+    assert.equal(sale.response.status, 201);
+    assert.equal(sale.result.sale.totalXaf, 12000);
+    assert.equal(sale.result.sale.items[0].stockAfter, 2);
+
+    const dashboard = await client.request('/api/dashboard');
+    assert.equal(dashboard.result.products[0].quantity, 2);
+    assert.equal(dashboard.result.topProducts[0].units_sold, 1);
+  } finally {
+    origin = previousOrigin;
+    await new Promise((resolve) => postgresApp.server.close(resolve));
+    await postgresApp.database.close();
+    await pool.end();
   }
 });

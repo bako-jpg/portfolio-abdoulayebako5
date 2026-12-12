@@ -8,6 +8,7 @@ Prérequis : Node.js 24 ou plus récent.
 
 ```powershell
 cd C:\portfolio\gestion-stock
+npm install
 npm start
 ```
 
@@ -28,12 +29,18 @@ npm test
 - Les mouvements de stock sont conservés ; un produit avec un historique est archivé plutôt que supprimé physiquement.
 - Les besoins de réapprovisionnement sont estimés avec les unités vendues sur les 30 derniers jours, le délai fournisseur et le seuil minimum. Sans historique, le seuil défini sur le produit sert de repère.
 
-## Limites de déploiement
+## Déploiement gratuit de démonstration
 
-Cette version est un MVP exécutable localement, pas un service public déjà hébergé. Avant toute ouverture sur Internet, il faut choisir un hébergeur, configurer HTTPS et une base de données de production persistante, définir les sauvegardes et les procédures de récupération. Le serveur écoute uniquement sur `127.0.0.1` par défaut et ne doit pas être exposé directement au réseau public.
+Le backend peut utiliser SQLite en local ou PostgreSQL lorsque la variable `DATABASE_URL` est définie. Les données SQLite existantes ne sont ni modifiées ni copiées dans PostgreSQL.
 
-## Préparation Render
+Le fichier `render.yaml` prépare un service Render Free et demande la variable secrète `DATABASE_URL`. Pour une démonstration sans frais :
 
-Le fichier `render.yaml` à la racine du dépôt prépare un service Render dans `gestion-stock`, avec un disque persistant pour `data\stocks.sqlite`. Render détecte automatiquement son URL publique pour la validation de l’origine. La configuration utilise une instance payante et un disque : vérifie les tarifs dans Render avant de confirmer la création. Cette configuration simplifie le déploiement mais ne remplace pas une stratégie de sauvegardes.
+1. Crée un projet PostgreSQL sur le forfait gratuit de Neon et copie sa chaîne de connexion (avec SSL).
+2. Dans Render, crée le service depuis le Blueprint `render.yaml` du dépôt et sélectionne le plan Free.
+3. Renseigne `DATABASE_URL` avec la chaîne Neon dans le formulaire sécurisé de Render. Ne la mets jamais dans Git ou dans le portfolio.
+4. Attends que le déploiement et `/api/health` soient prêts, puis teste l’inscription, les produits, une vente et sa facture.
+5. Seulement après validation, remplace dans `projets.html` le bouton « Maison Stock bientôt en ligne » par l’URL `onrender.com`, puis publie cette mise à jour du portfolio.
 
-Après la création du service, remplace dans `projets.html` le bouton « Maison Stock bientôt en ligne » par l’URL `onrender.com` fournie par Render, puis publie à nouveau le portfolio sur GitHub Pages.
+Le PostgreSQL gratuit de Render n’est pas utilisé : il expire après 30 jours. Neon Free offre une base persistante avec des quotas; le service Render Free s’endort après 15 minutes sans trafic et peut prendre environ une minute à redémarrer. Un trafic sortant élevé vers la base externe peut aussi suspendre le service Render Free. Les forfaits gratuits sont adaptés aux prototypes et démonstrations, pas à une activité commerciale avec garantie de disponibilité.
+
+Pour rester à 0 $, ne saisis ni n’enregistre de carte bancaire pour ces services. Si l’un des tableaux de bord demande un moyen de paiement pour continuer, arrête-toi avant de valider et vérifie avec moi. Les quotas gratuits peuvent suspendre la démo lorsqu’ils sont dépassés.
