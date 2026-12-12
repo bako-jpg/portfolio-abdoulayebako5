@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: maison-stock
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    rootDir: gestion-stock
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+    disk:
+      name: maison-stock-data
+      mountPath: /opt/render/project/src/gestion-stock/data
+      sizeGB: 1

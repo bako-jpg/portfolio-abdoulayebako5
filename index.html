@@ -3,198 +3,173 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Portfolio de Abdoulaye Bako, étudiant en troisième année en informatique spécialisé en réseaux et sécurité informatique, entrepreneur et commerçant."
-    />
-    <title>Abdoulaye Bako | Portfolio</title>
+    <meta name="description" content="Portfolio d’Abdoulaye Bako, étudiant en IABD, intéressé par l’intelligence artificielle, la data et le Big Data." />
+    <meta name="theme-color" content="#0a1020" />
+    <title>Abdoulaye Bako | Portfolio IABD</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <a class="skip-link" href="#contenu">Aller au contenu principal</a>
     <header class="site-header">
       <div class="container nav-wrap">
         <a class="brand" href="index.html">Abdoulaye<span>Bako</span></a>
-        <nav class="main-nav" aria-label="Navigation principale">
-          <a href="index.html">Accueil</a>
+        <nav id="main-navigation" class="main-nav" aria-label="Navigation principale">
+          <a href="index.html" aria-current="page">Accueil</a>
           <a href="apropos.html">À propos</a>
-          <a href="services.html">Services</a>
+          <a href="services.html">Compétences</a>
           <a href="projets.html">Projets</a>
           <a href="contact.html">Contact</a>
         </nav>
-        <button class="menu-toggle" aria-label="Ouvrir le menu">
+        <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-navigation">
           <span></span><span></span><span></span>
         </button>
       </div>
     </header>
 
-    <main>
-      <section id="accueil" class="hero">
+    <main id="contenu">
+      <section class="hero">
         <div class="container hero-grid">
           <div class="hero-content reveal">
-            <p class="eyebrow">Étudiant en informatique • Réseaux & cybersécurité</p>
-            <h1>Je commence mon parcours dans le monde du numérique.</h1>
+            <p class="eyebrow">Portfolio · Étudiant en IABD</p>
+            <h1>Bonjour, je suis Abdoulaye. <span>Curieux des données et de l’IA.</span></h1>
             <p class="lead">
-              Je suis actuellement en troisième année en informatique et j’ai un vrai intérêt pour
-              les réseaux, la cybersécurité et les systèmes informatiques. J’aime apprendre, découvrir
-              et me former dans ce domaine tout en développant mon esprit d’entrepreneur.
+              Je suis étudiant en IABD (Intelligence Artificielle et Big Data). J’aime
+              découvrir comment les données et les nouvelles technologies peuvent aider
+              à comprendre des situations et à imaginer des solutions utiles.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="projets.html">Voir mes projets</a>
-              <a class="btn btn-secondary" href="contact.html">Me contacter</a>
+              <a class="btn btn-primary" href="apropos.html">En savoir plus sur moi</a>
+              <a class="btn btn-secondary" href="projets.html">Voir mes projets</a>
             </div>
-            <ul class="stats">
-              <li><strong>3</strong><span>année d'études</span></li>
-              <li><strong>Début</strong><span>en cybersécurité</span></li>
-              <li><strong>Entrepreneur</strong><span>commerce</span></li>
+            <ul class="stats" aria-label="Mon parcours et mes centres d’intérêt">
+              <li><strong>IABD</strong><span>ma filière d’études</span></li>
+              <li><strong>IA</strong><span>un domaine à explorer</span></li>
+              <li><strong>Data</strong><span>apprendre et progresser</span></li>
             </ul>
           </div>
 
           <div class="hero-visual reveal">
-            <div class="profile-card">
-              <div class="badge">Disponible</div>
-              <div class="avatar">AB</div>
-              <h2>Abdoulaye Bako</h2>
-              <p>Étudiant en informatique • Réseaux & cybersécurité</p>
-              <div class="tech-list">
-                <span>Réseaux</span>
-                <span>Cybersécurité</span>
-                <span>Linux</span>
-                <span>Apprentissage</span>
+            <div class="network-panel">
+              <div class="network-topbar">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>MON PARCOURS & MES INTÉRÊTS</span>
+                <span class="panel-index">01 / 03</span>
+              </div>
+              <div class="network-heading">
+                <p class="eyebrow">En formation</p>
+                <h2>Comprendre. <span>Explorer.</span></h2>
+                <p>Découvrir les possibilités de l’intelligence artificielle et du Big Data.</p>
+              </div>
+              <div class="network-map" role="img" aria-label="Illustration de mes centres d’intérêt : intelligence artificielle, données, analyse et apprentissage">
+                <svg viewBox="0 0 440 250" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="network-line" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#7c9cff" />
+                      <stop offset="1" stop-color="#7ef0d1" />
+                    </linearGradient>
+                    <radialGradient id="network-core">
+                      <stop offset="0" stop-color="#7ef0d1" stop-opacity=".28" />
+                      <stop offset="1" stop-color="#7ef0d1" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle class="network-halo" cx="220" cy="125" r="92" fill="url(#network-core)" />
+                  <path class="network-link" d="M220 125 105 65M220 125 335 65M220 125 105 190M220 125 335 190M105 65 105 190M335 65 335 190" />
+                  <circle class="network-node" cx="220" cy="125" r="35" />
+                  <circle class="network-node network-node-small" cx="105" cy="65" r="19" />
+                  <circle class="network-node network-node-small" cx="335" cy="65" r="19" />
+                  <circle class="network-node network-node-small" cx="105" cy="190" r="19" />
+                  <circle class="network-node network-node-small" cx="335" cy="190" r="19" />
+                  <text x="220" y="130" text-anchor="middle">AB</text>
+                  <text x="105" y="69" text-anchor="middle">IA</text>
+                  <text x="335" y="69" text-anchor="middle">DATA</text>
+                  <text x="105" y="194" text-anchor="middle">ML</text>
+                  <text x="335" y="194" text-anchor="middle">BI</text>
+                </svg>
+              </div>
+              <div class="network-tags" aria-label="Centres d’intérêt">
+                <span>Intelligence artificielle</span>
+                <span>Big Data</span>
+                <span>Analyse</span>
+              </div>
+              <div class="network-footer">
+                <span>ÉTAT D’ESPRIT</span>
+                <strong>Curiosité <i>→</i> Apprentissage <i>→</i> Progression</strong>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="apropos" class="section about">
+      <section class="section about">
         <div class="container two-col">
           <div class="section-intro reveal">
-            <p class="eyebrow">À propos</p>
-            <h2>Je développe ma passion pour l’informatique et la sécurité.</h2>
+            <p class="eyebrow">À propos de moi</p>
+            <h2>Un parcours tourné vers l’apprentissage et les technologies de demain.</h2>
           </div>
-
           <div class="about-text reveal">
             <p>
-              Je suis Abdoulaye Bako, étudiant en troisième année en informatique. J’ai commencé à
-              m’intéresser aux réseaux et à la cybersécurité parce que je trouve ce domaine très
-              important dans le monde numérique d’aujourd’hui.
+              Je m’appelle Abdoulaye Bako et j’ai choisi la filière IABD (Intelligence
+              Artificielle et Big Data). Je m’intéresse à la manière dont les données
+              peuvent révéler des tendances, aider à comprendre des situations complexes
+              et guider une prise de décision.
             </p>
             <p>
-              Je suis aussi commerçant et jeune entrepreneur, ce qui me permet d’avoir un regard
-              pratique sur le travail, la gestion et l’innovation. Je suis encore en apprentissage,
-              mais je suis très motivé et j’ai envie d’apprendre chaque jour davantage.
+              Je suis au début de ce parcours et souhaite développer mes connaissances
+              en programmation, en analyse de données et en intelligence artificielle.
+              Ce portfolio me permettra de présenter mon évolution, mes idées et les
+              projets que je réaliserai au fil de ma formation.
             </p>
-            <div class="about-points">
-              <div>
-                <strong>01</strong>
-                <span>Apprentissage</span>
-              </div>
-              <div>
-                <strong>02</strong>
-                <span>Réseaux</span>
-              </div>
-              <div>
-                <strong>03</strong>
-                <span>Cybersécurité</span>
-              </div>
-            </div>
+            <a class="text-link" href="apropos.html">Découvrir mon parcours <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
 
-      <section id="services" class="section services">
+      <section class="section services">
         <div class="container">
           <div class="section-heading reveal">
-            <p class="eyebrow">Services</p>
-            <h2>Mes centres d’intérêt</h2>
+            <p class="eyebrow">Mes centres d’intérêt</p>
+            <h2>Des domaines que je souhaite approfondir.</h2>
           </div>
-
           <div class="card-grid">
-            <article class="service-card reveal">
-              <div class="icon">01</div>
-              <h3>Réseaux informatiques</h3>
-              <p>Découverte des bases de la mise en place et du fonctionnement des réseaux.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">02</div>
-              <h3>Cybersécurité</h3>
-              <p>Apprentissage de la protection des systèmes, des données et des informations.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">03</div>
-              <h3>Numérique & entrepreneuriat</h3>
-              <p>Utilisation du numérique pour créer, organiser et développer des projets concrets.</p>
-            </article>
+            <article class="service-card reveal"><div class="icon">IA</div><h3>Intelligence artificielle</h3><p>Comprendre les approches qui permettent aux systèmes d’apprendre à partir des données.</p></article>
+            <article class="service-card reveal"><div class="icon">BD</div><h3>Big Data & analyse</h3><p>Explorer comment organiser, traiter et interpréter de grands volumes d’information.</p></article>
+            <article class="service-card reveal"><div class="icon">+</div><h3>Apprentissage continu</h3><p>Découvrir de nouveaux outils, pratiquer et progresser au fil de ma formation.</p></article>
           </div>
         </div>
       </section>
 
-      <section id="projets" class="section projects">
+      <section class="section projects">
         <div class="container">
           <div class="section-heading reveal">
             <p class="eyebrow">Projets</p>
-            <h2>Mes axes de formation</h2>
+            <h2>Un espace qui évoluera avec mon parcours.</h2>
           </div>
-
-          <div class="project-grid">
-            <a class="project-card reveal project-card-link" href="projet-reseaux.html">
-              <div class="project-thumb thumb-one"></div>
-              <div class="project-info">
-                <h3>Réseaux</h3>
-                <p>Apprentissage des bases du réseau, de la connexion et de l’infrastructure informatique.</p>
-                <span>Network • Début</span>
-              </div>
-            </a>
-
-            <a class="project-card reveal project-card-link" href="projet-cyber.html">
-              <div class="project-thumb thumb-two"></div>
-              <div class="project-info">
-                <h3>Cybersécurité</h3>
-                <p>Découverte des notions de sécurité, protection et gestion des informations sensibles.</p>
-                <span>Cyber • Sensibilisation</span>
-              </div>
-            </a>
-
-            <a class="project-card reveal project-card-link" href="projet-entrepreneuriat.html">
-              <div class="project-thumb thumb-three"></div>
-              <div class="project-info">
-                <h3>Entrepreneuriat</h3>
-                <p>Apprentissage du travail, de la gestion et de la création de valeur dans le numérique.</p>
-                <span>Business • Innovation</span>
-              </div>
-            </a>
+          <div class="cta-box reveal">
+            <div>
+              <p>Je présenterai mes travaux dans la rubrique Projets, avec une page dédiée pour chaque projet au fil de ma formation.</p>
+            </div>
+            <a class="btn btn-primary" href="projets.html">Consulter la page Projets</a>
           </div>
         </div>
       </section>
 
-      <section id="contact" class="section cta">
+      <section class="section cta">
         <div class="container cta-box reveal">
-          <div>
-            <p class="eyebrow">Contact</p>
-            <h2>Je suis ouvert à la discussion et à l’apprentissage.</h2>
-          </div>
-          <a href="mailto:bakoabdoulaye824@gmail.com" class="btn btn-primary">bakoabdoulaye824@gmail.com</a>
+          <div><p class="eyebrow">Contact</p><h2>Échangeons autour de mon parcours et de mes projets.</h2></div>
+          <a href="contact.html" class="btn btn-primary">Me contacter</a>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-wrap">
-        <p>© 2026 Abdoulaye Bako — Tous droits réservés.</p>
-        <div class="socials">
-          <a href="mailto:bakoabdoulaye824@gmail.com" aria-label="Email">Email</a>
-          <a href="contact.html" aria-label="Contact">Contact</a>
-          <a href="projets.html" aria-label="Projets">Projets</a>
-        </div>
+        <p>© 2026 Abdoulaye Bako · Portfolio IABD</p>
+        <div class="socials"><a href="mailto:bakoabdoulaye824@gmail.com">Email</a><a href="contact.html">Contact</a><a href="projets.html">Projets</a></div>
       </div>
     </footer>
-
     <script src="script.js"></script>
   </body>
 </html>

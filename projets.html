@@ -3,79 +3,101 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Projets | Abdoulaye Bako</title>
+    <meta name="description" content="Les projets d’Abdoulaye Bako, étudiant en IABD : travaux en cours et projets à venir en intelligence artificielle et Big Data." />
+    <title>Mes projets | Abdoulaye Bako</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <a class="skip-link" href="#contenu">Aller au contenu principal</a>
     <header class="site-header">
       <div class="container nav-wrap">
         <a class="brand" href="index.html">Abdoulaye<span>Bako</span></a>
-        <nav class="main-nav" aria-label="Navigation principale">
+        <nav id="main-navigation" class="main-nav" aria-label="Navigation principale">
           <a href="index.html">Accueil</a>
           <a href="apropos.html">À propos</a>
-          <a href="services.html">Services</a>
-          <a href="projets.html">Projets</a>
+          <a href="services.html">Compétences</a>
+          <a href="projets.html" aria-current="page">Projets</a>
           <a href="contact.html">Contact</a>
         </nav>
-        <button class="menu-toggle" aria-label="Ouvrir le menu">
+        <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-navigation">
           <span></span><span></span><span></span>
         </button>
       </div>
     </header>
 
-    <main class="page-main">
+    <main id="contenu" class="page-main">
       <section class="page-hero">
         <div class="container">
-          <p class="eyebrow">Projets</p>
-          <h1>Des axes de développement orientés vers l’avenir.</h1>
+          <p class="eyebrow">Portfolio · Parcours IABD</p>
+          <h1>Mes projets.</h1>
+          <p class="lead">
+            Cet espace rassemble les projets que j’explore et les travaux que je réaliserai
+            au fil de mon parcours en Intelligence Artificielle et Big Data. Il évoluera
+            avec mes apprentissages et mes prochaines idées.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="projects-heading">
+        <div class="container">
+          <div class="section-heading reveal">
+            <p class="eyebrow">En cours et à venir</p>
+            <h2 id="projects-heading">Des idées qui prennent forme.</h2>
+            <p>Chaque projet aura sa présentation; les applications interactives pourront s’ouvrir sur leur propre site.</p>
+          </div>
+          <div class="projects-showcase">
+            <article class="project-card project-card-feature reveal">
+              <div class="project-card-top">
+                <span class="icon" aria-hidden="true">IA</span>
+                <span class="project-status"><span aria-hidden="true"></span>En cours</span>
+              </div>
+              <p class="eyebrow">Intelligence artificielle · Analyse de données</p>
+              <h3>Détecteur de transactions inhabituelles</h3>
+              <p>Un prototype indépendant qui analyse un fichier CSV, repère des anomalies possibles et présente des alertes à examiner.</p>
+              <div class="project-tags" aria-label="Technologies envisagées">
+                <span>Python</span><span>Pandas</span><span>Machine learning</span>
+              </div>
+              <a class="btn btn-primary" href="detecteur-fraude/index.html" target="_blank" rel="noopener">Ouvrir le site du projet <span aria-hidden="true">↗</span></a>
+            </article>
+
+            <article class="project-card project-card-feature project-card-stock reveal">
+              <div class="project-card-top">
+                <span class="icon" aria-hidden="true">ST</span>
+                <span class="project-status"><span aria-hidden="true"></span>En cours</span>
+              </div>
+              <p class="eyebrow">Commerce · Gestion des stocks</p>
+              <h3>Gestion intelligente des stocks</h3>
+              <p>Un espace indépendant pour suivre les produits, enregistrer les ventes et anticiper les besoins de réapprovisionnement.</p>
+              <div class="project-tags" aria-label="Fonctionnalités principales">
+                <span>Inventaire</span><span>Ventes</span><span>Prévisions</span>
+              </div>
+              <span class="btn btn-primary project-launch-pending" aria-disabled="true">Maison Stock bientôt en ligne</span>
+            </article>
+          </div>
         </div>
       </section>
 
       <section class="section">
-        <div class="container project-grid">
-          <a class="project-card reveal project-card-link" href="projet-reseaux.html">
-            <div class="project-thumb thumb-one"></div>
-            <div class="project-info">
-              <h3>Réseaux & infrastructure</h3>
-              <p>Approfondissement des concepts liés aux réseaux, la configuration et leur sécurisation.</p>
-              <span>Network • Configuration</span>
-            </div>
-          </a>
-
-          <a class="project-card reveal project-card-link" href="projet-cyber.html">
-            <div class="project-thumb thumb-two"></div>
-            <div class="project-info">
-              <h3>Sécurité numérique</h3>
-              <p>Étude des vulnérabilités, protection des systèmes et sensibilisation à la cybersécurité.</p>
-              <span>Cybersecurity • Protection</span>
-            </div>
-          </a>
-
-          <a class="project-card reveal project-card-link" href="projet-entrepreneuriat.html">
-            <div class="project-thumb thumb-three"></div>
-            <div class="project-info">
-              <h3>Entrepreneuriat</h3>
-              <p>Développement d’une vision commerciale avec un esprit d’innovation et d’autonomie.</p>
-              <span>Business • Innovation</span>
-            </div>
-          </a>
+        <div class="container cta-box reveal">
+          <div>
+            <p class="eyebrow">Restons en contact</p>
+            <h2>Un projet ou une idée à partager ?</h2>
+            <p>Je suis ouvert aux échanges autour de mon parcours et des projets que je développe.</p>
+          </div>
+          <a href="contact.html" class="btn btn-primary">Me contacter</a>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-wrap">
-        <p>© 2026 Abdoulaye Bako</p>
-        <div class="socials">
-          <a href="mailto:bakoabdoulaye824@gmail.com">Email</a>
-          <a href="contact.html">Contact</a>
-        </div>
+        <p>© 2026 Abdoulaye Bako · Portfolio IABD</p>
+        <div class="socials"><a href="mailto:bakoabdoulaye824@gmail.com">Email</a><a href="contact.html">Contact</a></div>
       </div>
     </footer>
-
     <script src="script.js"></script>
   </body>
 </html>

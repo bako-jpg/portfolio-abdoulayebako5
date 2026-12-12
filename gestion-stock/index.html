@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Gestion de stock et des ventes pour les commerces, avec alertes de rupture et suggestions de réapprovisionnement." />
+    <meta name="theme-color" content="#111a17" />
+    <title>Maison Stock | Gestion intelligente</title>
+    <link rel="stylesheet" href="app.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+    <section id="auth-screen" class="auth-screen">
+      <a class="brand auth-brand" href="/" aria-label="Maison Stock">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span><strong>MAISON STOCK</strong><small>LE PILOTAGE DU COMMERCE</small></span>
+      </a>
+      <div class="auth-layout">
+        <div class="auth-story">
+          <p class="eyebrow">Gestion claire. Commerce serein.</p>
+          <h1>Votre stock, sous contrôle.</h1>
+          <p>Suivez vos produits, enregistrez vos ventes et anticipez les réapprovisionnements depuis un espace conçu pour votre commerce.</p>
+          <div class="auth-proof"><span aria-hidden="true">01</span><p>Vos données restent séparées de celles des autres commerces.</p></div>
+          <div class="auth-proof"><span aria-hidden="true">02</span><p>Les prévisions s’appuient sur vos ventes et le délai de vos fournisseurs.</p></div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-card-heading">
+            <p class="eyebrow">Espace sécurisé</p>
+            <h2 id="auth-heading">Bienvenue</h2>
+            <p id="auth-description">Connectez-vous pour gérer votre commerce.</p>
+          </div>
+          <div class="auth-tabs" role="tablist" aria-label="Choisir une action">
+            <button id="login-tab" class="auth-tab is-active" type="button" role="tab" aria-selected="true">Connexion</button>
+            <button id="register-tab" class="auth-tab" type="button" role="tab" aria-selected="false">Créer un compte</button>
+          </div>
+          <form id="auth-form">
+            <label id="business-name-field" class="form-field" for="business-name" hidden>
+              <span>Nom du commerce</span>
+              <input id="business-name" name="businessName" type="text" maxlength="100" autocomplete="organization" />
+            </label>
+            <label class="form-field" for="auth-email">
+              <span>Adresse e-mail</span>
+              <input id="auth-email" name="email" type="email" maxlength="254" autocomplete="email" required />
+            </label>
+            <label class="form-field" for="auth-password">
+              <span>Mot de passe</span>
+              <input id="auth-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required />
+              <small id="password-hint">12 caractères minimum.</small>
+            </label>
+            <p id="auth-message" class="form-message" role="status" aria-live="polite" hidden></p>
+            <button id="auth-submit" class="button button-primary button-wide" type="submit">Se connecter</button>
+          </form>
+          <p class="auth-note">Données de démonstration locales · Devise XAF</p>
+        </div>
+      </div>
+      <footer class="auth-footer"><span>MAISON STOCK</span><span>Un espace privé par commerce</span></footer>
+    </section>
+
+    <div id="app-screen" class="app-layout" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="Maison Stock, tableau de bord">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span><strong>MAISON STOCK</strong><small>GESTION INTELLIGENTE</small></span>
+        </a>
+        <div class="sidebar-business">
+          <span class="sidebar-label">VOTRE COMMERCE</span>
+          <strong id="sidebar-business-name">Mon commerce</strong>
+        </div>
+        <nav class="side-nav" aria-label="Navigation du tableau de bord">
+          <a class="side-link is-active" href="#overview"><span aria-hidden="true">◈</span>Vue d’ensemble</a>
+          <a class="side-link" href="#inventory"><span aria-hidden="true">▤</span>Inventaire</a>
+          <a class="side-link" href="#sales"><span aria-hidden="true">↗</span>Ventes & tendances</a>
+          <a class="side-link" href="#replenishment"><span aria-hidden="true">◷</span>Réapprovisionnement</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="account-chip"><span class="avatar" id="user-avatar">M</span><span><strong id="sidebar-user-email">Compte</strong><small id="sidebar-user-role">Propriétaire</small></span></div>
+          <button id="logout-button" class="logout-button" type="button">Se déconnecter</button>
+        </div>
+      </aside>
+
+      <main id="main-content" class="main-content">
+        <header class="topbar">
+          <div>
+            <p id="today-label" class="topbar-date"></p>
+            <h1 id="page-title">Vue d’ensemble</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="currency-badge">XAF <i aria-hidden="true"></i> Franc CFA</span>
+            <button id="new-sale-button" class="button button-secondary" type="button">＋ Enregistrer une vente</button>
+            <button id="new-product-button" class="button button-primary" type="button">＋ Ajouter un produit</button>
+          </div>
+        </header>
+
+        <p id="app-message" class="app-message" role="status" aria-live="polite" hidden></p>
+
+        <section id="overview" class="dashboard-section" aria-labelledby="overview-heading">
+          <div class="section-title-row">
+            <div><p class="eyebrow">Indicateurs essentiels</p><h2 id="overview-heading">L’essentiel aujourd’hui</h2></div>
+            <span class="period-pill">Mois en cours</span>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card metric-revenue"><span class="metric-label">Chiffre d’affaires</span><strong id="metric-revenue">0 XAF</strong><small>Ventes enregistrées ce mois</small><span class="metric-symbol" aria-hidden="true">↗</span></article>
+            <article class="metric-card"><span class="metric-label">Ventes du jour</span><strong id="metric-sales-today">0</strong><small>Tickets enregistrés aujourd’hui</small><span class="metric-symbol" aria-hidden="true">▤</span></article>
+            <article class="metric-card"><span class="metric-label">Produits actifs</span><strong id="metric-products">0</strong><small>Références dans votre catalogue</small><span class="metric-symbol" aria-hidden="true">◈</span></article>
+            <article class="metric-card metric-warning"><span class="metric-label">À surveiller</span><strong id="metric-alerts">0</strong><small><span id="metric-out-of-stock">0</span> en rupture · <span id="metric-low-stock">0</span> bas</small><span class="metric-symbol" aria-hidden="true">!</span></article>
+          </div>
+        </section>
+
+        <section class="dashboard-section insight-grid" aria-label="Alertes et prévisions">
+          <article id="replenishment" class="panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Anticipation</p><h2>À réapprovisionner</h2><p>Besoin estimé sur le délai fournisseur</p></div>
+              <span id="reorder-count" class="count-pill">0</span>
+            </div>
+            <div id="reorder-list" class="compact-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Disponibilité</p><h2>Alertes de stock</h2><p>Ruptures et seuils minimums</p></div>
+              <span id="stock-alert-count" class="count-pill count-warning">0</span>
+            </div>
+            <div id="stock-alert-list" class="compact-list"></div>
+          </article>
+        </section>
+
+        <section id="inventory" class="dashboard-section panel" aria-labelledby="inventory-heading">
+          <div class="panel-heading inventory-heading">
+            <div><p class="eyebrow">Catalogue</p><h2 id="inventory-heading">Inventaire des produits</h2><p>Quantités disponibles et seuils de vigilance</p></div>
+            <label class="search-box"><span class="visually-hidden">Rechercher un produit</span><span aria-hidden="true">⌕</span><input id="product-search" type="search" placeholder="Nom, référence, catégorie…" /></label>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Produit</th><th>Référence</th><th>Prix de vente</th><th>Disponible</th><th>État</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+              <tbody id="product-rows"></tbody>
+            </table>
+          </div>
+          <p id="products-empty" class="empty-state" hidden>Aucun produit pour le moment. Ajoutez votre premier produit pour commencer.</p>
+          <p id="products-no-match" class="empty-state" hidden>Aucun produit ne correspond à cette recherche.</p>
+        </section>
+
+        <section id="sales" class="dashboard-section lower-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Performance · 30 jours</p><h2>Meilleures ventes</h2><p>Classement par unités vendues</p></div></div>
+            <div id="top-products" class="ranking-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Activité récente</p><h2>Dernières ventes</h2><p>Historique du commerce</p></div></div>
+            <div class="table-wrap sales-table-wrap">
+              <table class="data-table compact-table">
+                <thead><tr><th>Vente</th><th>Articles</th><th>Total</th><th>Date</th><th>Facture</th></tr></thead>
+                <tbody id="sales-rows"></tbody>
+              </table>
+            </div>
+            <p id="sales-empty" class="empty-state" hidden>Aucune vente enregistrée pour l’instant.</p>
+          </article>
+        </section>
+
+        <footer class="app-footer"><span>Maison Stock · Espace privé de votre commerce</span><span>Prévisions calculées à partir des 30 derniers jours de ventes.</span></footer>
+      </main>
+    </div>
+
+    <dialog id="product-dialog" class="modal">
+      <form id="product-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">Catalogue produit</p><h2 id="product-dialog-title">Ajouter un produit</h2></div><button class="icon-button" type="button" data-close-dialog="product-dialog" aria-label="Fermer">×</button></div>
+        <input id="product-id" type="hidden" />
+        <div class="form-grid">
+          <label class="form-field" for="product-name"><span>Nom du produit</span><input id="product-name" name="name" maxlength="120" required /></label>
+          <label class="form-field" for="product-sku"><span>Référence / SKU</span><input id="product-sku" name="sku" maxlength="40" required /></label>
+          <label class="form-field" for="product-category"><span>Catégorie</span><input id="product-category" name="category" maxlength="80" placeholder="Ex. Boissons" /></label>
+          <label class="form-field" for="product-unit"><span>Unité</span><input id="product-unit" name="unit" maxlength="30" value="pièce" required /></label>
+          <label class="form-field" for="product-price"><span>Prix de vente (XAF)</span><input id="product-price" name="priceXaf" type="number" min="0" step="1" required /></label>
+          <label class="form-field" for="product-cost"><span>Coût d’achat (XAF)</span><input id="product-cost" name="costXaf" type="number" min="0" step="1" value="0" required /></label>
+          <label id="initial-quantity-field" class="form-field" for="product-quantity"><span>Stock initial</span><input id="product-quantity" name="quantity" type="number" min="0" step="1" value="0" /></label>
+          <label class="form-field" for="product-minimum"><span>Seuil minimum</span><input id="product-minimum" name="minimumStock" type="number" min="0" step="1" value="5" required /></label>
+          <label class="form-field" for="product-lead-time"><span>Délai fournisseur (jours)</span><input id="product-lead-time" name="leadTimeDays" type="number" min="1" max="365" step="1" value="7" required /></label>
+        </div>
+        <p id="product-form-message" class="form-message" role="status" aria-live="polite" hidden></p>
+        <div class="modal-actions"><button class="button button-quiet" type="button" data-close-dialog="product-dialog">Annuler</button><button id="product-submit" class="button button-primary" type="submit">Enregistrer le produit</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="sale-dialog" class="modal">
+      <form id="sale-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">Encaissement</p><h2>Enregistrer une vente</h2></div><button class="icon-button" type="button" data-close-dialog="sale-dialog" aria-label="Fermer">×</button></div>
+        <p class="modal-intro">Le stock sera décrémenté automatiquement après validation de la vente.</p>
+        <div id="sale-items" class="sale-items"></div>
+        <button id="add-sale-item" class="button button-quiet" type="button">＋ Ajouter une ligne</button>
+        <div class="sale-total"><span>Total estimé</span><strong id="sale-total-preview">0 XAF</strong></div>
+        <p id="sale-form-message" class="form-message" role="status" aria-live="polite" hidden></p>
+        <div class="modal-actions"><button class="button button-quiet" type="button" data-close-dialog="sale-dialog">Annuler</button><button class="button button-primary" type="submit">Valider la vente</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="restock-dialog" class="modal">
+      <form id="restock-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">Entrée de stock</p><h2 id="restock-title">Réapprovisionner</h2></div><button class="icon-button" type="button" data-close-dialog="restock-dialog" aria-label="Fermer">×</button></div>
+        <input id="restock-product-id" type="hidden" />
+        <label class="form-field" for="restock-quantity"><span>Quantité reçue</span><input id="restock-quantity" type="number" min="1" step="1" value="1" required /></label>
+        <label class="form-field" for="restock-reason"><span>Note (facultative)</span><input id="restock-reason" maxlength="120" placeholder="Ex. Livraison fournisseur" /></label>
+        <p id="restock-form-message" class="form-message" role="status" aria-live="polite" hidden></p>
+        <div class="modal-actions"><button class="button button-quiet" type="button" data-close-dialog="restock-dialog">Annuler</button><button class="button button-primary" type="submit">Confirmer la réception</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="receipt-dialog" class="modal receipt-modal" aria-labelledby="receipt-heading">
+      <div class="modal-card receipt-modal-card">
+        <div class="modal-heading receipt-modal-heading">
+          <div><p class="eyebrow">Document de vente</p><h2 id="receipt-heading">Facture de vente</h2></div>
+          <button class="icon-button" type="button" data-close-dialog="receipt-dialog" aria-label="Fermer">×</button>
+        </div>
+        <article class="receipt-paper">
+          <header class="receipt-brand">
+            <span class="brand-mark" aria-hidden="true">M</span>
+            <div><p>MAISON STOCK · FACTURE</p><h3 id="receipt-business">Mon commerce</h3></div>
+          </header>
+          <dl class="receipt-meta">
+            <div><dt>Référence</dt><dd id="receipt-number"></dd></div>
+            <div><dt>Date</dt><dd id="receipt-date"></dd></div>
+          </dl>
+          <div class="table-wrap receipt-table-wrap">
+            <table class="receipt-table">
+              <thead><tr><th>Produit</th><th>Qté</th><th>Prix unitaire</th><th>Total</th></tr></thead>
+              <tbody id="receipt-lines"></tbody>
+              <tfoot><tr><th colspan="3">Total encaissé</th><td id="receipt-total"></td></tr></tfoot>
+            </table>
+          </div>
+          <section id="receipt-stock-section" class="receipt-stock-section">
+            <div><h3>Stock restant après la vente</h3><p>Quantités disponibles juste après cet encaissement.</p></div>
+            <div class="table-wrap receipt-table-wrap">
+              <table class="receipt-table receipt-stock-table">
+                <thead><tr><th>Produit</th><th>Référence</th><th>Restant après vente</th></tr></thead>
+                <tbody id="receipt-stock-rows"></tbody>
+              </table>
+            </div>
+          </section>
+          <p id="receipt-stock-note" class="receipt-stock-note" hidden>Le stock restant au moment de cette ancienne vente n’a pas été conservé. Consulte l’inventaire pour connaître les quantités actuelles.</p>
+          <p class="receipt-thanks">Merci pour votre achat.</p>
+        </article>
+        <div class="modal-actions receipt-actions">
+          <button class="button button-quiet" type="button" data-close-dialog="receipt-dialog">Fermer</button>
+          <button id="print-receipt-button" class="button button-primary" type="button">Imprimer la facture</button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

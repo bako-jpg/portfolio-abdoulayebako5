@@ -1,0 +1,896 @@
+:root {
+  color-scheme: dark;
+  --background: #080d18;
+  --panel: rgba(15, 24, 42, 0.88);
+  --panel-light: rgba(255, 255, 255, 0.045);
+  --text: #edf3ff;
+  --muted: #9eacc2;
+  --cyan: #72f2d3;
+  --blue: #8ca9ff;
+  --purple: #c898ff;
+  --red: #ff8e9b;
+  --amber: #ffcf82;
+  --border: rgba(174, 197, 237, 0.13);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(35, 221, 193, 0.16), transparent 30rem),
+    radial-gradient(ellipse at 92% 8%, rgba(96, 106, 255, 0.2), transparent 34rem),
+    linear-gradient(145deg, #070b15, #0b1424 55%, #10172a);
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(197, 216, 255, 0.18) 1px, transparent 1.5px),
+    linear-gradient(rgba(185, 206, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(185, 206, 255, 0.025) 1px, transparent 1px);
+  background-size: 46px 46px, 54px 54px, 54px 54px;
+  content: "";
+  pointer-events: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+select,
+input {
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.file-upload-button:focus-within {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: -5rem;
+  left: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--cyan);
+  color: #06121a;
+  font-weight: 800;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.app-header,
+.app-main,
+.app-footer {
+  width: min(1440px, calc(100% - 3rem));
+  margin-inline: auto;
+}
+
+.app-header {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.brand-mark {
+  display: grid;
+  width: 42px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(114, 242, 211, 0.4);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(114, 242, 211, 0.2), rgba(140, 169, 255, 0.16));
+  color: var(--cyan);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.app-brand strong,
+.app-brand small {
+  display: block;
+}
+
+.app-brand strong {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+}
+
+.app-brand small {
+  margin-top: 0.22rem;
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+}
+
+.portfolio-link {
+  color: #bdc9dc;
+  font-size: 0.88rem;
+}
+
+.portfolio-link:hover {
+  color: var(--cyan);
+}
+
+.app-main {
+  padding: 3.2rem 0 4rem;
+}
+
+.app-intro {
+  max-width: 850px;
+  margin: 0 auto 2.8rem;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.7rem;
+  color: var(--cyan);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.app-intro h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+}
+
+.app-intro h1 span,
+.dashboard-heading h2 span {
+  color: var(--cyan);
+}
+
+.app-intro > p:last-child {
+  max-width: 660px;
+  margin: 1rem auto 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.fraud-dashboard {
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid rgba(153, 183, 241, 0.16);
+  border-radius: 24px;
+  background: rgba(8, 14, 26, 0.72);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.32), inset 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(20px);
+}
+
+.dashboard-heading,
+.fraud-panel-heading,
+.transaction-heading,
+.dashboard-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dashboard-heading {
+  margin-bottom: 1.3rem;
+}
+
+.dashboard-heading .eyebrow {
+  margin-bottom: 0.4rem;
+}
+
+.dashboard-heading h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  letter-spacing: -0.04em;
+}
+
+.dashboard-heading > div:first-child > p:last-child,
+.fraud-panel-heading p {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.dashboard-heading-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.demo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #c4d2e8;
+  font-size: 0.78rem;
+}
+
+.demo-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 14px rgba(114, 242, 211, 0.75);
+}
+
+.dashboard-button,
+.file-upload-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.dashboard-button:hover,
+.file-upload-button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(114, 242, 211, 0.45);
+  background: rgba(114, 242, 211, 0.08);
+}
+
+.dashboard-button-primary {
+  border-color: rgba(114, 242, 211, 0.35);
+  background: linear-gradient(120deg, rgba(114, 242, 211, 0.17), rgba(140, 169, 255, 0.16));
+}
+
+.demo-banner {
+  margin-bottom: 1.2rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid rgba(255, 207, 130, 0.2);
+  border-radius: 13px;
+  background: rgba(255, 207, 130, 0.055);
+  color: #c0cce0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.demo-banner strong {
+  color: var(--amber);
+}
+
+.data-import-panel,
+.fraud-panel,
+.fraud-metric {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel-light);
+}
+
+.data-import-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.15rem;
+}
+
+.data-import-panel h3,
+.fraud-panel-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.data-import-panel p {
+  max-width: 600px;
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.import-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.currency-control {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.currency-control select,
+.filter-control select,
+.search-control input {
+  min-height: 42px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #101a2b;
+}
+
+.import-actions input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.text-button {
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--cyan);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.system-message {
+  margin: 0.9rem 0;
+  color: var(--cyan);
+  font-size: 0.85rem;
+}
+
+.system-message.is-error {
+  color: var(--red);
+}
+
+.fraud-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+
+.fraud-metric {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.fraud-metric > div {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #c2cee1;
+  font-size: 0.75rem;
+}
+
+.metric-icon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(114, 242, 211, 0.1);
+  color: var(--cyan);
+  font-weight: 900;
+}
+
+.metric-icon-red {
+  background: rgba(255, 142, 155, 0.1);
+  color: var(--red);
+}
+
+.metric-icon-amber {
+  background: rgba(255, 207, 130, 0.1);
+  color: var(--amber);
+}
+
+.fraud-metric > strong {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 0.55rem 0 0.15rem;
+  font-size: clamp(1.2rem, 2vw, 1.7rem);
+}
+
+.fraud-metric > small,
+.transaction-table td small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.fraud-panels {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+
+.fraud-panel {
+  min-width: 0;
+  padding: 1.1rem;
+}
+
+.fraud-panel-heading {
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.fraud-panel-heading p {
+  font-size: 0.75rem;
+}
+
+.period-label {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.trend-chart {
+  display: grid;
+  height: 150px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.trend-column {
+  display: grid;
+  height: 100%;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 0.45rem;
+}
+
+.trend-bars {
+  display: flex;
+  width: min(32px, 80%);
+  height: 100%;
+  align-items: end;
+  justify-content: center;
+  gap: 3px;
+  border-bottom: 1px solid var(--border);
+}
+
+.trend-bar-total,
+.trend-bar-alert {
+  width: 45%;
+  min-height: 2px;
+  border-radius: 5px 5px 0 0;
+}
+
+.trend-bar-total {
+  background: linear-gradient(var(--blue), rgba(140, 169, 255, 0.22));
+}
+
+.trend-bar-alert {
+  background: linear-gradient(var(--red), rgba(255, 142, 155, 0.2));
+}
+
+.trend-day {
+  color: var(--muted);
+  font-size: 0.67rem;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.8rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chart-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.legend-transactions {
+  background: var(--blue);
+}
+
+.legend-alerts {
+  background: var(--red);
+}
+
+.live-count {
+  color: var(--cyan);
+  font-weight: 800;
+}
+
+.priority-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.priority-item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem;
+  border: 1px solid rgba(255, 142, 155, 0.16);
+  border-radius: 11px;
+  background: rgba(255, 142, 155, 0.035);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.priority-mark,
+.priority-score {
+  color: var(--red);
+  font-weight: 900;
+}
+
+.priority-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+}
+
+.priority-copy strong,
+.priority-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.priority-copy strong {
+  font-size: 0.76rem;
+}
+
+.priority-copy small {
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.no-priority-alerts {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.transactions-panel {
+  margin-top: 0.8rem;
+}
+
+.transaction-heading {
+  align-items: center;
+}
+
+.transaction-controls {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.search-control {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.search-control input {
+  width: 100%;
+}
+
+.transaction-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.transaction-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.transaction-table th,
+.transaction-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+
+.transaction-table th {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.transaction-table td > strong,
+.transaction-table td > small {
+  display: block;
+}
+
+.transaction-table td > small {
+  margin-top: 0.2rem;
+}
+
+.transaction-id {
+  color: var(--text);
+}
+
+.signal-summary {
+  display: block;
+  min-width: 150px;
+  max-width: 280px;
+}
+
+.risk-score-button {
+  display: inline-grid;
+  min-width: 55px;
+  justify-items: center;
+  padding: 0.38rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.risk-score-button span {
+  font-weight: 800;
+}
+
+.risk-score-button small {
+  font-size: 0.63rem;
+}
+
+.risk-high {
+  border-color: rgba(255, 142, 155, 0.32);
+  color: var(--red);
+}
+
+.risk-medium {
+  border-color: rgba(255, 207, 130, 0.3);
+  color: var(--amber);
+}
+
+.risk-low {
+  color: var(--cyan);
+}
+
+.empty-transactions {
+  color: var(--muted);
+}
+
+.transaction-details {
+  position: relative;
+  margin-top: 1rem;
+  padding: 1.1rem;
+  border: 1px solid rgba(140, 169, 255, 0.25);
+  border-radius: 14px;
+  background: rgba(140, 169, 255, 0.055);
+}
+
+.transaction-details .eyebrow {
+  margin-bottom: 0.3rem;
+}
+
+.transaction-details h3 {
+  margin: 0 2rem 0.8rem 0;
+}
+
+.transaction-details > p {
+  color: #c3cee0;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.transaction-details > p strong {
+  color: var(--text);
+}
+
+.risk-label {
+  display: inline-block;
+  margin-left: 0.4rem;
+  font-size: 0.78rem;
+}
+
+.risk-label-high {
+  color: var(--red);
+}
+
+.risk-label-medium {
+  color: var(--amber);
+}
+
+.risk-label-low {
+  color: var(--cyan);
+}
+
+.detail-close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel-light);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 0 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 1000px) {
+  .data-import-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .import-actions {
+    justify-content: flex-start;
+  }
+
+  .fraud-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .app-header,
+  .app-main,
+  .app-footer {
+    width: min(100% - 1.5rem, 1440px);
+  }
+
+  .app-main {
+    padding-top: 2.2rem;
+  }
+
+  .fraud-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-heading,
+  .app-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-heading-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-header {
+    min-height: 72px;
+  }
+
+  .portfolio-link {
+    font-size: 0.75rem;
+  }
+
+  .app-intro {
+    margin-bottom: 1.8rem;
+    text-align: left;
+  }
+
+  .fraud-dashboard {
+    padding: 0.85rem;
+    border-radius: 17px;
+  }
+
+  .fraud-metrics {
+    gap: 0.55rem;
+  }
+
+  .fraud-metric {
+    padding: 0.7rem;
+  }
+
+  .fraud-metric > div {
+    align-items: flex-start;
+    font-size: 0.66rem;
+  }
+
+  .data-import-panel,
+  .fraud-panel {
+    padding: 0.8rem;
+  }
+
+  .import-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .import-actions .dashboard-button,
+  .import-actions .file-upload-button,
+  .currency-control select {
+    width: 100%;
+  }
+
+  .currency-control {
+    width: 100%;
+  }
+
+  .transaction-heading,
+  .transaction-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .transaction-heading .dashboard-button,
+  .transaction-controls > * {
+    width: 100%;
+  }
+
+  .transaction-table {
+    min-width: 760px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

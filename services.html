@@ -3,85 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Services | Abdoulaye Bako</title>
+    <meta name="description" content="Les domaines et technologies qu’Abdoulaye Bako souhaite découvrir et approfondir pendant sa formation en IABD." />
+    <title>Compétences | Abdoulaye Bako</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="container nav-wrap">
-        <a class="brand" href="index.html">Abdoulaye<span>Bako</span></a>
-        <nav class="main-nav" aria-label="Navigation principale">
-          <a href="index.html">Accueil</a>
-          <a href="apropos.html">À propos</a>
-          <a href="services.html">Services</a>
-          <a href="projets.html">Projets</a>
-          <a href="contact.html">Contact</a>
-        </nav>
-        <button class="menu-toggle" aria-label="Ouvrir le menu">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </header>
-
-    <main class="page-main">
-      <section class="page-hero">
-        <div class="container">
-          <p class="eyebrow">Services</p>
-          <h1>Des compétences qui renforcent les systèmes et les projets.</h1>
+    <a class="skip-link" href="#contenu">Aller au contenu principal</a>
+    <header class="site-header"><div class="container nav-wrap">
+      <a class="brand" href="index.html">Abdoulaye<span>Bako</span></a>
+      <nav id="main-navigation" class="main-nav" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a><a href="apropos.html">À propos</a><a href="services.html" aria-current="page">Compétences</a><a href="projets.html">Projets</a><a href="contact.html">Contact</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
+    </div></header>
+    <main id="contenu" class="page-main">
+      <section class="page-hero"><div class="container"><p class="eyebrow">Compétences & apprentissage</p><h1>Des domaines que je souhaite découvrir et approfondir.</h1><p class="lead">Je suis en formation : ces sujets représentent mes intérêts et mes objectifs d’apprentissage, pas une liste de prestations professionnelles.</p></div></section>
+      <section class="section"><div class="container">
+        <div class="card-grid">
+          <article class="service-card reveal"><div class="icon">Py</div><h3>Programmation</h3><p>Développer ma pratique de Python et apprendre à écrire des programmes clairs et utiles.</p></article>
+          <article class="service-card reveal"><div class="icon">IA</div><h3>Intelligence artificielle</h3><p>Découvrir les principes du machine learning et les usages possibles de l’IA.</p></article>
+          <article class="service-card reveal"><div class="icon">BD</div><h3>Big Data</h3><p>Comprendre les enjeux liés au traitement et à l’exploitation des données.</p></article>
+          <article class="service-card reveal"><div class="icon">SQL</div><h3>Bases de données</h3><p>Apprendre à organiser, stocker et interroger des informations structurées.</p></article>
+          <article class="service-card reveal"><div class="icon">BI</div><h3>Visualisation</h3><p>Découvrir comment présenter des données de façon claire avec des outils de BI.</p></article>
+          <article class="service-card reveal"><div class="icon">+</div><h3>Résolution de problèmes</h3><p>Décomposer un besoin et chercher des solutions avec méthode et curiosité.</p></article>
         </div>
-      </section>
-
-      <section class="section">
-        <div class="container">
-          <div class="card-grid">
-            <article class="service-card reveal">
-              <div class="icon">01</div>
-              <h3>Administration réseau</h3>
-              <p>Configuration et gestion des réseaux pour assurer leur stabilité et leur sécurité.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">02</div>
-              <h3>Sécurité informatique</h3>
-              <p>Protection des systèmes, des données et des infrastructures contre les menaces.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">03</div>
-              <h3>Support numérique</h3>
-              <p>Accompagnement des utilisateurs dans les outils numériques et les solutions digitales.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">04</div>
-              <h3>Gestion de projet</h3>
-              <p>Organisation, planification et suivi de projets avec une approche professionnelle.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">05</div>
-              <h3>Innovation et entrepreneuriat</h3>
-              <p>Idées concrètes pour créer des solutions utiles et générer de la valeur.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">06</div>
-              <h3>Analyse et amélioration</h3>
-              <p>Diagnostic des besoins, identification des points faibles et optimisation des systèmes.</p>
-            </article>
-          </div>
-        </div>
-      </section>
+      </div></section>
     </main>
-
-    <footer class="site-footer">
-      <div class="container footer-wrap">
-        <p>© 2026 Abdoulaye Bako</p>
-        <div class="socials">
-          <a href="mailto:bakoabdoulaye824@gmail.com">Email</a>
-          <a href="contact.html">Contact</a>
-        </div>
-      </div>
-    </footer>
-
+    <footer class="site-footer"><div class="container footer-wrap"><p>© 2026 Abdoulaye Bako · Portfolio IABD</p><div class="socials"><a href="mailto:bakoabdoulaye824@gmail.com">Email</a><a href="contact.html">Contact</a></div></div></footer>
     <script src="script.js"></script>
   </body>
 </html>

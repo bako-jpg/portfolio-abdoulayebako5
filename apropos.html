@@ -3,111 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="À propos d’Abdoulaye Bako, étudiant en IABD et intéressé par l’intelligence artificielle, la data et le Big Data." />
     <title>À propos | Abdoulaye Bako</title>
+    <script>document.documentElement.classList.add('js');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="container nav-wrap">
-        <a class="brand" href="index.html">Abdoulaye<span>Bako</span></a>
-        <nav class="main-nav" aria-label="Navigation principale">
-          <a href="index.html">Accueil</a>
-          <a href="apropos.html">À propos</a>
-          <a href="services.html">Services</a>
-          <a href="projets.html">Projets</a>
-          <a href="contact.html">Contact</a>
-        </nav>
-        <button class="menu-toggle" aria-label="Ouvrir le menu">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </header>
-
-    <main class="page-main">
-      <section class="page-hero">
-        <div class="container">
-          <p class="eyebrow">À propos</p>
-          <h1>Je suis un étudiant, un passionné de technologie et un entrepreneur.</h1>
+    <a class="skip-link" href="#contenu">Aller au contenu principal</a>
+    <header class="site-header"><div class="container nav-wrap">
+      <a class="brand" href="index.html">Abdoulaye<span>Bako</span></a>
+      <nav id="main-navigation" class="main-nav" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a><a href="apropos.html" aria-current="page">À propos</a><a href="services.html">Compétences</a><a href="projets.html">Projets</a><a href="contact.html">Contact</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
+    </div></header>
+    <main id="contenu" class="page-main">
+      <section class="page-hero"><div class="container"><p class="eyebrow">À propos</p><h1>Étudiant en IABD, curieux des données et de leur impact.</h1></div></section>
+      <section class="section"><div class="container two-col">
+        <div class="section-intro reveal"><p class="eyebrow">Mon profil</p><h2>Apprendre à transformer les données en décisions utiles.</h2></div>
+        <div class="about-text reveal">
+          <p>Je m’appelle Abdoulaye Bako et j’ai choisi la filière IABD (Intelligence Artificielle et Big Data). Je m’intéresse à la manière dont les données peuvent révéler des tendances, aider à comprendre des situations complexes et guider une prise de décision.</p>
+          <p>Je souhaite développer progressivement mes connaissances en programmation, en analyse de données et en intelligence artificielle. Je suis curieux, motivé et prêt à apprendre de nouveaux outils au fil de ma formation.</p>
+          <p>Ce portfolio me permettra de présenter mon parcours, mes centres d’intérêt et les projets que je réaliserai au fil du temps.</p>
+          <ul class="about-points">
+            <li><strong>01</strong><span>Intelligence artificielle</span></li>
+            <li><strong>02</strong><span>Analyse de données</span></li>
+            <li><strong>03</strong><span>Visualisation</span></li>
+          </ul>
         </div>
-      </section>
-
-      <section class="section">
-        <div class="container two-col">
-          <div class="section-intro reveal">
-            <p class="eyebrow">Mon profil</p>
-            <h2>Une vision qui allie technique, sécurité et business.</h2>
-          </div>
-
-          <div class="about-text reveal">
-            <p>
-              Je m’appelle Abdoulaye Bako, j’étudie actuellement en troisième année en informatique.
-              J’ai choisi la spécialité réseaux et sécurité informatique parce que j’aime comprendre
-              comment les systèmes fonctionnent et surtout comment les protéger.
-            </p>
-            <p>
-              En dehors des études, je suis aussi commerçant et jeune entrepreneur. Cette double
-              expérience me permet d’avoir une vision concrète du monde professionnel, des besoins du
-              terrain et des opportunités qu’offre le numérique.
-            </p>
-            <div class="about-points">
-              <div>
-                <strong>01</strong>
-                <span>Étudiant en informatique</span>
-              </div>
-              <div>
-                <strong>02</strong>
-                <span>Spécialité réseaux & sécurité</span>
-              </div>
-              <div>
-                <strong>03</strong>
-                <span>Jeune entrepreneur</span>
-              </div>
-            </div>
-          </div>
+      </div></section>
+      <section class="section"><div class="container">
+        <div class="section-heading reveal"><p class="eyebrow">Ma démarche</p><h2>Apprendre, pratiquer et progresser.</h2></div>
+        <div class="card-grid">
+          <article class="service-card reveal"><div class="icon">A</div><h3>Rester curieux</h3><p>M’intéresser aux nouvelles idées, aux outils et aux usages du numérique.</p></article>
+          <article class="service-card reveal"><div class="icon">P</div><h3>Apprendre par la pratique</h3><p>Renforcer mes acquis en réalisant des exercices et des projets adaptés à mon niveau.</p></article>
+          <article class="service-card reveal"><div class="icon">E</div><h3>Évoluer</h3><p>Construire mon expérience étape par étape et partager mes progrès dans ce portfolio.</p></article>
         </div>
-      </section>
-
-      <section class="section">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="eyebrow">Valeurs</p>
-            <h2>Ce qui me motive</h2>
-          </div>
-
-          <div class="card-grid">
-            <article class="service-card reveal">
-              <div class="icon">A</div>
-              <h3>Apprendre sans arrêt</h3>
-              <p>Je cherche constamment à développer mes compétences en informatique et en sécurité.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">S</div>
-              <h3>Sécurité</h3>
-              <p>Je crois que la protection des données et des systèmes est essentielle dans le monde actuel.</p>
-            </article>
-            <article class="service-card reveal">
-              <div class="icon">E</div>
-              <h3>Entrepreneuriat</h3>
-              <p>Je mets aussi en valeur la création, le travail, le sens des responsabilités et l’innovation.</p>
-            </article>
-          </div>
-        </div>
-      </section>
+      </div></section>
     </main>
-
-    <footer class="site-footer">
-      <div class="container footer-wrap">
-        <p>© 2026 Abdoulaye Bako</p>
-        <div class="socials">
-          <a href="mailto:bakoabdoulaye824@gmail.com">Email</a>
-          <a href="contact.html">Contact</a>
-        </div>
-      </div>
-    </footer>
-
+    <footer class="site-footer"><div class="container footer-wrap"><p>© 2026 Abdoulaye Bako · Portfolio IABD</p><div class="socials"><a href="mailto:bakoabdoulaye824@gmail.com">Email</a><a href="contact.html">Contact</a></div></div></footer>
     <script src="script.js"></script>
   </body>
 </html>

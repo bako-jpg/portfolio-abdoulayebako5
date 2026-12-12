@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Application locale de démonstration pour analyser des transactions et examiner des alertes de risque." />
+    <meta name="theme-color" content="#080d18" />
+    <title>Transaction Monitor | Détection exploratoire</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu principal</a>
+    <header class="app-header">
+      <a class="app-brand" href="index.html" aria-label="Transaction Monitor, accueil de l’application">
+        <span class="brand-mark" aria-hidden="true">TM</span>
+        <span><strong>TRANSACTION</strong><small>MONITOR · PROTOTYPE LOCAL</small></span>
+      </a>
+      <a class="portfolio-link" href="../projets.html">← Portfolio d’Abdoulaye</a>
+    </header>
+
+    <main id="contenu" class="app-main">
+      <section class="app-intro">
+        <p class="eyebrow">Analyse locale · Version 1</p>
+        <h1>Transaction <span>Monitor</span></h1>
+        <p>Importe un fichier de transactions, repère des anomalies et examine les scores et les signaux associés.</p>
+      </section>
+
+      <section class="fraud-dashboard" aria-labelledby="dashboard-heading">
+        <div class="dashboard-heading">
+          <div>
+            <p class="eyebrow">Centre de surveillance</p>
+            <h2 id="dashboard-heading">Tableau de bord <span>des transactions</span></h2>
+            <p>Importer · Analyser · Examiner les alertes</p>
+          </div>
+          <div class="dashboard-heading-actions">
+            <span class="demo-status"><i aria-hidden="true"></i><span id="data-source-label">Données de démonstration</span></span>
+            <button id="analyze-button" class="dashboard-button dashboard-button-primary" type="button">↻ Relancer l’analyse</button>
+          </div>
+        </div>
+
+        <div class="demo-banner" role="note">
+          <strong>Prototype local :</strong> les scores utilisent des règles de présélection, pas un modèle entraîné. Les exemples sont fictifs et aucune entreprise ni base bancaire n’est connectée. Pour analyser une activité réelle, importe un export CSV autorisé et anonymisé. Une alerte reste à vérifier par un humain.
+        </div>
+
+        <div class="data-import-panel">
+          <div>
+            <h3>1. Choisir les transactions à analyser</h3>
+            <p>Colonnes requises : id, account_id, date (ISO), amount et country; channel est facultative. Tous les montants du fichier doivent être dans la même devise.</p>
+          </div>
+          <div class="import-actions">
+            <label class="currency-control" for="currency-code">
+              Devise
+              <select id="currency-code" aria-label="Devise des montants">
+                <option value="XOF">XOF · F CFA</option>
+                <option value="XAF">XAF · F CFA</option>
+                <option value="EUR">EUR · Euro</option>
+                <option value="USD">USD · Dollar US</option>
+                <option value="GBP">GBP · Livre sterling</option>
+                <option value="NGN">NGN · Naira</option>
+                <option value="GHS">GHS · Cedi</option>
+              </select>
+            </label>
+            <button id="load-demo" class="dashboard-button dashboard-button-quiet" type="button">Charger le jeu d’exemple</button>
+            <input id="csv-file" type="file" accept=".csv,text/csv" />
+            <label class="file-upload-button" for="csv-file">Importer un CSV</label>
+            <button id="download-template" class="text-button" type="button">Télécharger le modèle CSV</button>
+          </div>
+        </div>
+        <p id="system-message" class="system-message" role="status" aria-live="polite" hidden></p>
+
+        <div id="detection-results">
+          <section class="fraud-metrics" aria-label="Résultats de l’analyse">
+            <article class="fraud-metric"><div><span class="metric-icon">↗</span><span>Transactions analysées</span></div><strong id="metric-total">0</strong><small>Dans le jeu chargé</small></article>
+            <article class="fraud-metric"><div><span class="metric-icon metric-icon-red">!</span><span>Alertes à examiner</span></div><strong id="metric-alerts">0</strong><small>Score indicatif ≥ 35</small></article>
+            <article class="fraud-metric"><div><span class="metric-icon metric-icon-amber">◉</span><span>Risque élevé</span></div><strong id="metric-high">0</strong><small>Score indicatif ≥ 70</small></article>
+            <article class="fraud-metric"><div><span class="metric-icon">◈</span><span>Montant signalé</span></div><strong id="metric-amount">0</strong><small>Transactions avec alerte</small></article>
+          </section>
+
+          <section class="fraud-panels">
+            <article class="fraud-panel trend-panel">
+              <div class="fraud-panel-heading"><div><h3>Activité détectée</h3><p>Transactions et alertes par jour</p></div><span class="period-label">Dans le jeu chargé</span></div>
+              <div id="trend-chart" class="trend-chart" role="img" aria-label="Graphique du volume de transactions et alertes"></div>
+              <div class="chart-legend"><span><i class="legend-transactions"></i>Transactions</span><span><i class="legend-alerts"></i>Alertes</span></div>
+            </article>
+            <article class="fraud-panel alert-panel">
+              <div class="fraud-panel-heading"><div><h3>Alertes prioritaires</h3><p>Scores les plus élevés à vérifier</p></div><span class="live-count" id="priority-count">00</span></div>
+              <div id="priority-alerts" class="priority-list" aria-live="polite"></div>
+            </article>
+          </section>
+
+          <section class="fraud-panel transactions-panel">
+            <div class="fraud-panel-heading transaction-heading">
+              <div><h3>2. Résultats transaction par transaction</h3><p>Consulte le score et les raisons de chaque signalement.</p></div>
+              <button id="export-transactions" class="dashboard-button dashboard-button-quiet" type="button">↓ Exporter les résultats CSV</button>
+            </div>
+            <div class="transaction-controls">
+              <label class="search-control"><span class="visually-hidden">Rechercher une transaction</span><span aria-hidden="true">⌕</span><input id="transaction-search" type="search" placeholder="Rechercher un ID, compte ou pays…" /></label>
+              <label class="filter-control"><span class="visually-hidden">Filtrer les résultats par risque</span><select id="risk-filter"><option value="all">Tous les risques</option><option value="high">Élevé</option><option value="medium">Moyen</option><option value="low">Faible</option><option value="alert">Alertes seulement</option></select></label>
+            </div>
+            <div class="transaction-table-wrap">
+              <table class="transaction-table">
+                <thead><tr><th scope="col">Transaction</th><th scope="col">Compte / pays</th><th scope="col">Date & heure</th><th scope="col">Montant</th><th scope="col">Signaux détectés</th><th scope="col">Score</th></tr></thead>
+                <tbody id="transaction-rows"></tbody>
+              </table>
+            </div>
+            <p id="empty-transactions" class="empty-transactions" hidden>Aucune transaction ne correspond à ces filtres.</p>
+            <div id="transaction-details" class="transaction-details" aria-live="polite" hidden></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Transaction Monitor · Démonstration indépendante</span>
+      <span>Les scores signalent des anomalies possibles, pas des fraudes confirmées.</span>
+    </footer>
+    <script src="app.js"></script>
+  </body>
+</html>
