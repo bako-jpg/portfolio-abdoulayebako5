@@ -13,8 +13,11 @@ function setHeader(headers, name, value) {
 
 export function createVercelHandler(handleRequest) {
   return async function handler(request) {
-    const url = new URL(request.url);
     const headers = Object.fromEntries(request.headers);
+    const host = headers.host || headers['x-forwarded-host']?.split(',')[0].trim() || 'localhost';
+    const forwardedProtocol = headers['x-forwarded-proto']?.split(',')[0].trim();
+    const protocol = forwardedProtocol === 'http' ? 'http' : 'https';
+    const url = new URL(request.url, `${protocol}://${host}`);
     if (!headers.host) headers.host = url.host;
 
     const forwardedFor = headers['x-forwarded-for'];

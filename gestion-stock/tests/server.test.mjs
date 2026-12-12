@@ -199,6 +199,22 @@ test('adapts Vercel web requests and preserves JSON bodies and session cookies',
   assert.equal(registrationResponse.headers.getSetCookie().length, 2);
 });
 
+test('adapts Vercel requests with relative URLs', async () => {
+  const handler = createVercelHandler(app.handleRequest);
+  const response = await handler({
+    url: '/api/health?source=vercel',
+    method: 'GET',
+    headers: new Headers({
+      host: 'stock.example.test',
+      'x-forwarded-proto': 'https'
+    }),
+    body: null
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { status: 'ok' });
+});
+
 test('adds stock snapshots to existing sale tables', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'gestion-stock-migration-'));
   const dbPath = join(directory, 'legacy.sqlite');
