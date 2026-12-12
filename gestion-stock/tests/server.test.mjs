@@ -204,10 +204,10 @@ test('adapts Vercel requests with relative URLs', async () => {
   const response = await handler({
     url: '/api/health?source=vercel',
     method: 'GET',
-    headers: new Headers({
+    headers: {
       host: 'stock.example.test',
       'x-forwarded-proto': 'https'
-    }),
+    },
     body: null
   });
 

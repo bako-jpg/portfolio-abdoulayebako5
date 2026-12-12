@@ -11,9 +11,22 @@ function setHeader(headers, name, value) {
   headers.set(name, Array.isArray(value) ? value.join(', ') : String(value));
 }
 
+function normalizeRequestHeaders(headers) {
+  if (headers instanceof Headers) return Object.fromEntries(headers);
+
+  return Object.fromEntries(
+    Object.entries(headers || {})
+      .filter(([, value]) => value !== undefined)
+      .map(([name, value]) => [
+        name.toLowerCase(),
+        Array.isArray(value) ? value.join(', ') : String(value)
+      ])
+  );
+}
+
 export function createVercelHandler(handleRequest) {
   return async function handler(request) {
-    const headers = Object.fromEntries(request.headers);
+    const headers = normalizeRequestHeaders(request.headers);
     const host = headers.host || headers['x-forwarded-host']?.split(',')[0].trim() || 'localhost';
     const forwardedProtocol = headers['x-forwarded-proto']?.split(',')[0].trim();
     const protocol = forwardedProtocol === 'http' ? 'http' : 'https';
