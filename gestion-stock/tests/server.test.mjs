@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
+import { Readable } from 'node:stream';
 import { after, before, test } from 'node:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { newDb } from 'pg-mem';
@@ -48,6 +49,70 @@ const createClient = async (businessName, email, options = {}) => {
   });
   assert.equal(registration.response.status, 201);
   return { request, user: registration.result.user };
+};
+
+const invokeVercelHandler = async (handler, {
+  url,
+  method = 'GET',
+  headers = {},
+  body
+}) => {
+  const requestBody = typeof body === 'string' || Buffer.isBuffer(body)
+    ? [Buffer.from(body)]
+    : [];
+  const request = Readable.from(requestBody);
+  Object.assign(request, {
+    url,
+    method,
+    headers,
+    socket: { encrypted: false, remoteAddress: '127.0.0.1' }
+  });
+  if (body && typeof body === 'object' && !Buffer.isBuffer(body)) request.body = body;
+
+  const responseHeaders = new Headers();
+  let statusCode = 200;
+  let headersSent = false;
+  let resolveResponse;
+  const completed = new Promise((resolve) => {
+    resolveResponse = resolve;
+  });
+  const response = {
+    get statusCode() {
+      return statusCode;
+    },
+    set statusCode(status) {
+      statusCode = status;
+    },
+    setHeader(name, value) {
+      if (name.toLowerCase() === 'set-cookie') {
+        responseHeaders.delete(name);
+        for (const cookie of Array.isArray(value) ? value : [value]) {
+          responseHeaders.append(name, String(cookie));
+        }
+        return;
+      }
+      responseHeaders.set(name, Array.isArray(value) ? value.join(', ') : String(value));
+    },
+    writeHead(status, headers = {}) {
+      statusCode = status;
+      for (const [name, value] of Object.entries(headers)) {
+        response.setHeader(name, value);
+      }
+      headersSent = true;
+    },
+    get headersSent() {
+      return headersSent;
+    },
+    end(contents) {
+      resolveResponse(new Response(contents ?? null, {
+        status: statusCode,
+        headers: responseHeaders
+      }));
+    }
+  };
+
+  await handler(request, response);
+  return completed;
 };
 
 before(async () => {
@@ -171,27 +236,36 @@ test('accepts same-origin requests behind an HTTPS-terminating proxy', async () 
   assert.equal(session.result.authenticated, true);
 });
 
-test('adapts Vercel web requests and preserves JSON bodies and session cookies', async () => {
+test('adapts Vercel Node requests and preserves JSON bodies and session cookies', async () => {
   const handler = createVercelHandler(app.handleRequest);
-  const sessionResponse = await handler(new Request('https://stock.example.test/api/session'));
+  const sessionResponse = await invokeVercelHandler(handler, {
+    url: '/api/session',
+    headers: {
+      host: 'stock.example.test',
+      'x-forwarded-proto': 'https'
+    }
+  });
   const session = await sessionResponse.json();
   const cookies = sessionResponse.headers.getSetCookie()
     .map((cookie) => cookie.split(';', 1)[0])
     .join('; ');
-  const registrationResponse = await handler(new Request('https://stock.example.test/api/auth/register', {
+  const registrationResponse = await invokeVercelHandler(handler, {
+    url: '/api/auth/register',
     method: 'POST',
     headers: {
-      Origin: 'https://stock.example.test',
-      Cookie: cookies,
-      'Content-Type': 'application/json',
-      'X-CSRF-Token': session.csrfToken
+      host: 'stock.example.test',
+      origin: 'https://stock.example.test',
+      cookie: cookies,
+      'content-type': 'application/json',
+      'x-csrf-token': session.csrfToken,
+      'x-forwarded-proto': 'https'
     },
-    body: JSON.stringify({
+    body: {
       businessName: 'Commerce Vercel',
       email: 'vercel@example.test',
       password: 'secure-password-123'
-    })
-  }));
+    }
+  });
   const registration = await registrationResponse.json();
 
   assert.equal(registrationResponse.status, 201);
@@ -201,14 +275,12 @@ test('adapts Vercel web requests and preserves JSON bodies and session cookies',
 
 test('adapts Vercel requests with relative URLs', async () => {
   const handler = createVercelHandler(app.handleRequest);
-  const response = await handler({
+  const response = await invokeVercelHandler(handler, {
     url: '/api/health?source=vercel',
-    method: 'GET',
     headers: {
       host: 'stock.example.test',
       'x-forwarded-proto': 'https'
-    },
-    body: null
+    }
   });
 
   assert.equal(response.status, 200);
