@@ -148,7 +148,11 @@ function checkOrigin(request, publicOrigin) {
   if (!expectedOrigin) {
     const host = request.headers.host;
     if (!host) throw new HttpError(403, 'Hôte de la requête manquant.');
-    expectedOrigin = `${request.socket.encrypted ? 'https' : 'http'}://${host}`;
+    const forwardedProtocol = request.headers['x-forwarded-proto']?.split(',')[0]?.trim();
+    const protocol = forwardedProtocol === 'https' || forwardedProtocol === 'http'
+      ? forwardedProtocol
+      : request.socket.encrypted ? 'https' : 'http';
+    expectedOrigin = `${protocol}://${host}`;
   }
   if (origin !== expectedOrigin) throw new HttpError(403, 'Origine de la requête non autorisée.');
 }
@@ -623,7 +627,7 @@ export async function createStockServer(options = {}) {
     sendJson(response, 404, { error: 'Cette route n’existe pas.' });
   }
 
-  const server = createServer((request, response) => {
+  const handleRequest = (request, response) => {
     const url = new URL(request.url || '/', `http://${request.headers.host || '127.0.0.1'}`);
     const isApi = url.pathname.startsWith('/api/');
     applySecurityHeaders(response, isApi);
@@ -666,9 +670,10 @@ export async function createStockServer(options = {}) {
       'Cache-Control': 'no-cache'
     });
     response.end(request.method === 'HEAD' ? undefined : contents);
-  });
+  };
+  const server = createServer(handleRequest);
 
-  return { server, database };
+  return { server, database, handleRequest };
 }
 
 if (resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {

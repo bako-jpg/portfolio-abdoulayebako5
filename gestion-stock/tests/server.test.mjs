@@ -7,16 +7,23 @@ import { newDb } from 'pg-mem';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createStockServer } from '../server.mjs';
+import { createVercelHandler } from '../vercel-handler.mjs';
 
 let app;
 let origin;
 let serverClosed;
 
-const createClient = async (businessName, email) => {
+const createClient = async (businessName, email, options = {}) => {
   const cookies = new Map();
   let csrfToken = '';
-  const request = async (path, { method = 'GET', body, requestOrigin = origin } = {}) => {
+  const request = async (path, {
+    method = 'GET',
+    body,
+    requestOrigin = options.requestOrigin || origin,
+    forwardedProto = options.forwardedProto
+  } = {}) => {
     const headers = { Origin: requestOrigin };
+    if (forwardedProto) headers['X-Forwarded-Proto'] = forwardedProto;
     if (cookies.size) headers.Cookie = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ');
     if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -150,6 +157,46 @@ test('rejects state-changing requests from a foreign origin', async () => {
     }
   });
   assert.equal(response.response.status, 403);
+});
+
+test('accepts same-origin requests behind an HTTPS-terminating proxy', async () => {
+  const proxyOrigin = origin.replace('http://', 'https://');
+  const client = await createClient('Commerce derrière proxy', 'proxy@example.test', {
+    requestOrigin: proxyOrigin,
+    forwardedProto: 'https'
+  });
+  const session = await client.request('/api/session');
+
+  assert.equal(session.response.status, 200);
+  assert.equal(session.result.authenticated, true);
+});
+
+test('adapts Vercel web requests and preserves JSON bodies and session cookies', async () => {
+  const handler = createVercelHandler(app.handleRequest);
+  const sessionResponse = await handler(new Request('https://stock.example.test/api/session'));
+  const session = await sessionResponse.json();
+  const cookies = sessionResponse.headers.getSetCookie()
+    .map((cookie) => cookie.split(';', 1)[0])
+    .join('; ');
+  const registrationResponse = await handler(new Request('https://stock.example.test/api/auth/register', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://stock.example.test',
+      Cookie: cookies,
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': session.csrfToken
+    },
+    body: JSON.stringify({
+      businessName: 'Commerce Vercel',
+      email: 'vercel@example.test',
+      password: 'secure-password-123'
+    })
+  }));
+  const registration = await registrationResponse.json();
+
+  assert.equal(registrationResponse.status, 201);
+  assert.equal(registration.authenticated, true);
+  assert.equal(registrationResponse.headers.getSetCookie().length, 2);
 });
 
 test('adds stock snapshots to existing sale tables', async () => {
