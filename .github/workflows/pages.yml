@@ -8,6 +8,7 @@ on:
       - '*.html'
       - '*.css'
       - '*.js'
+      - 'assets/**'
       - 'detecteur-fraude/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -31,6 +32,7 @@ jobs:
         run: |
           mkdir -p _site
           cp ./*.html ./*.css ./*.js _site/
+          cp -R assets _site/
           cp -R detecteur-fraude _site/
       - uses: actions/upload-pages-artifact@v3
         with:

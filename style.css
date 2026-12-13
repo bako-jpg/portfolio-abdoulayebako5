@@ -409,183 +409,67 @@ p {
   justify-content: center;
 }
 
-.network-panel {
-  width: min(480px, 100%);
+.hero-portrait {
   position: relative;
+  isolation: isolate;
+  width: min(390px, 100%);
+  aspect-ratio: 0.64;
+  margin: 0;
   overflow: hidden;
-  padding: 1.25rem 1.5rem 1.1rem;
-  border: 1px solid rgba(151, 177, 255, 0.2);
-  border-radius: 26px;
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(84, 119, 190, 0.2), transparent 55%),
-    linear-gradient(145deg, rgba(20, 33, 56, 0.96), rgba(9, 17, 31, 0.94));
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.32), inset 0 1px rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(18px);
+  border: 1px solid rgba(151, 177, 255, 0.28);
+  border-radius: 220px 220px 28px 28px;
+  background: #080d17;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.36), 0 0 50px rgba(124, 156, 255, 0.12);
 }
 
-.network-panel::before {
+.hero-portrait::before {
   content: "";
   position: absolute;
-  inset: 42px 0 0;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 30px 30px;
-  mask-image: linear-gradient(to bottom, black, transparent 90%);
-}
-
-.network-topbar,
-.network-heading,
-.network-map,
-.network-tags,
-.network-footer {
-  position: relative;
   z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 48%, rgba(10, 16, 32, 0.84) 100%);
 }
 
-.network-topbar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
-  color: #93a6c4;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
+.hero-portrait::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
-.window-dots {
-  display: flex;
-  gap: 5px;
-}
-
-.window-dots i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #71819e;
-}
-
-.window-dots i:first-child {
-  background: #7ef0d1;
-}
-
-.panel-index {
-  margin-left: auto;
-  color: var(--accent);
-}
-
-.network-heading {
-  padding-top: 1.4rem;
-}
-
-.network-heading .eyebrow {
-  margin-bottom: 0.55rem;
-  font-size: 0.65rem;
-}
-
-.network-heading h2 {
-  margin-bottom: 0.5rem;
-  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
-}
-
-.network-heading h2 span {
-  color: var(--accent);
-}
-
-.network-heading > p:last-child {
-  font-size: 0.88rem;
-}
-
-.network-map {
-  margin: 0.6rem -0.5rem 0;
-}
-
-.network-map svg {
+.hero-portrait img {
   display: block;
   width: 100%;
-  overflow: visible;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
-.network-map .network-link {
-  fill: none;
-  stroke: url(#network-line);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 7;
-  opacity: 0.65;
-}
-
-.network-node {
-  fill: #101e34;
-  stroke: #7ef0d1;
-  stroke-width: 1.5;
-}
-
-.network-node-small {
-  fill: #14213a;
-  stroke: #7c9cff;
-}
-
-.network-map text {
-  fill: #dce8f8;
-  font-family: "Inter", sans-serif;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-
-.network-map circle.network-halo {
-  stroke: none;
-}
-
-.network-tags {
+.hero-portrait figcaption {
+  position: absolute;
+  z-index: 3;
+  right: 2rem;
+  bottom: 2rem;
+  left: 2rem;
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-top: -0.15rem;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
-.network-tags span {
-  padding: 0.38rem 0.7rem;
-  border-radius: 999px;
-  border: 1px solid rgba(151, 177, 255, 0.17);
-  background: rgba(255, 255, 255, 0.035);
-  color: var(--text);
-  font-size: 0.7rem;
-}
-
-.network-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 1.2rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--border);
-}
-
-.network-footer > span {
-  color: #93a6c4;
-  font-size: 0.58rem;
+.hero-portrait figcaption span {
+  color: #f5f7fc;
+  font-size: 1.15rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
 }
 
-.network-footer strong {
-  color: #dce8f8;
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-
-.network-footer i {
-  padding: 0 0.15rem;
-  color: var(--accent);
-  font-style: normal;
+.hero-portrait figcaption small {
+  color: #c1ccdc;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
 }
 
 .two-col {
